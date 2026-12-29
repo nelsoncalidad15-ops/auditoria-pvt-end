@@ -74,7 +74,7 @@ function TopbarBase({
         : "bg-slate-400";
 
   return (
-    <header className={cn("sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-[#e2e9f0] transition-all duration-300", isAuditView ? "py-1.5" : "py-2.5")}>
+    <header className={cn("sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-[#e2e9f0] dark:border-slate-800 transition-all duration-300", isAuditView ? "py-1.5" : "py-2.5")}>
       <div
         className={cn(
           "mx-auto flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 md:px-6",
@@ -85,7 +85,7 @@ function TopbarBase({
           {showBackButton && onBack && (
             <button
               onClick={onBack}
-              className="h-9 px-2.5 sm:px-3 shrink-0 flex items-center gap-1.5 sm:gap-2 rounded-lg border border-slate-200 bg-white text-slate-600 font-bold text-[10px] uppercase tracking-wider hover:border-[#90b2cc] hover:text-[#001e50] transition-colors"
+              className="h-9 px-2.5 sm:px-3 shrink-0 flex items-center gap-1.5 sm:gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-200 font-bold text-[10px] uppercase tracking-wider hover:border-[#90b2cc] hover:text-[#001e50] dark:hover:text-white transition-colors"
             >
               <ArrowLeft className="h-4 w-4" />
               <span className="hidden sm:inline">{backLabel || (isAuditView ? "Áreas" : "Volver")}</span>
@@ -101,10 +101,10 @@ function TopbarBase({
           )}
           
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <div className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#001e50] text-[#001e50] text-[9px] font-black italic">VW</div>
+            <div className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#001e50] dark:border-blue-400 text-[#001e50] dark:text-blue-400 text-[9px] font-black italic">VW</div>
             <div className="min-w-0">
-              <h2 className="text-xs font-bold text-[#001e50] truncate tracking-tight">{appTitle}</h2>
-              <p className="text-[8px] font-bold text-[#4e7896] uppercase tracking-[0.16em]">{viewLabel}</p>
+              <h2 className="text-xs font-bold text-[#001e50] dark:text-white truncate tracking-tight">{appTitle}</h2>
+              <p className="text-[8px] font-bold text-[#4e7896] dark:text-slate-400 uppercase tracking-[0.16em]">{viewLabel}</p>
             </div>
           </div>
         </div>
