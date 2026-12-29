@@ -6,6 +6,7 @@ import { AuditSession, AuditSource, IncompleteAuditListItem, Location } from "..
 interface DeleteConfirmModalState {
   show: boolean;
   auditId: string;
+  auditIds?: string[];
   auditName: string;
   auditSource?: AuditSource;
 }
@@ -216,9 +217,16 @@ export function useAuditSessionActions({
   ]);
 
   const handleRequestDeleteIncompleteAudit = React.useCallback((draft: IncompleteAuditListItem) => {
+    const childIds = draft.childAuditIds?.length
+      ? draft.childAuditIds
+      : draft.childAudits?.length
+        ? draft.childAudits.map((child) => child.id).filter(Boolean)
+        : undefined;
+
     setDeleteConfirmModal({
       show: true,
       auditId: draft.id,
+      auditIds: childIds,
       auditName: draft.auditBatchName || "Sin nombre",
     });
   }, [setDeleteConfirmModal]);

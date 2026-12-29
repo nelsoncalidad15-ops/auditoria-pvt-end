@@ -1041,7 +1041,9 @@ function AuditApp() {
         sampleTarget: auditSession.sampleTarget,
         childAuditIds: auditSession.childAuditIds,
         childAudits,
-        expectedChildCount: expectedCategories.length,
+        expectedChildCount: childAudits.some((audit) => audit.entityType === "or" || audit.role === "Ordenes")
+          ? (auditSession.sampleTarget || 30)
+          : expectedCategories.length,
         date: sourceAudit?.date || auditSession.date,
         auditBatchName: sourceAudit?.auditBatchName || auditSession.auditBatchName || "Auditoria de proceso",
         auditorId: sourceAudit?.auditorId || auditSession.auditorId,
@@ -2867,6 +2869,7 @@ function AuditApp() {
               <Suspense fallback={<div className="rounded-[1.8rem] border border-slate-200 bg-white p-6 text-sm font-bold text-slate-500">Cargando auditorias pendientes...</div>}>
                 <ContinueAuditsView
                   audits={allIncompleteAudits}
+                  auditors={activeAuditors}
                   onResume={handleResumeIncompleteAudit}
                   onDelete={handleRequestDeleteIncompleteAudit}
                 />
