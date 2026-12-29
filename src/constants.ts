@@ -10,7 +10,22 @@ export const MONTHS = [
 export const AUDITORS = [
   { id: "1", name: "Melisa Condori" },
   { id: "2", name: "Nelson Notario" },
+  { id: "3", name: "Camila Morales" },
 ];
+
+export function resolveAuditorName(
+  auditorId?: string,
+  extraAuditors?: ReadonlyArray<{ id: string; name: string }>,
+  fallback = "Auditor"
+): string {
+  const cleanId = auditorId?.trim();
+  if (!cleanId) return fallback;
+  const fromExtra = extraAuditors?.find((a) => a.id === cleanId);
+  if (fromExtra) return fromExtra.name;
+  const fromDefault = AUDITORS.find((a) => a.id === cleanId);
+  if (fromDefault) return fromDefault.name;
+  return /^\d+$/.test(cleanId) ? fallback : cleanId;
+}
 
 export const OR_ROLE_LABELS: Record<OrResponsibleRole, string> = {
   asesor: "Asesor",

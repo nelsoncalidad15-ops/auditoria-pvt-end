@@ -29,6 +29,7 @@ import { buildAuditSyncPayload, reserveOrderInWebhook, sendAuditToWebhook } from
 import { 
   LOCATIONS, 
   AUDITORS,
+  resolveAuditorName,
 } from "./constants";
 import { AppView, AuditSession, AuditSource, AuditTemplateItem, AuditUserProfile, CompletedAuditReport, HistoryPanel, IncompleteAuditListItem, Role } from "./types";
 import { buildOrderAuditItems, calculateAuditCompliance, calculateRoleScores } from "./services/or-audit";
@@ -711,7 +712,85 @@ function AuditApp() {
   void _SERVICE_ADVISOR_TARGET_CLIENTS;
   const _currentAuditBatchName = session.auditBatchName?.trim() || "";
   void _currentAuditBatchName;
-  const selectedAuditorOption = AUDITORS.find((auditor) => auditor.id === session.auditorId) ?? null;
+  const [auditorsConfig, setAuditorsConfig] = useState<{ added: Array<{ id: string; name: string }>; removedIds: string[] }>(() => {
+    if (typeof window === "undefined") return { added: [], removedIds: [] };
+    try {
+      const raw = window.localStorage.getItem("audit_custom_auditors_v1");
+      if (!raw) return { added: [], removedIds: [] };
+      const parsed = JSON.parse(raw);
+      return {
+        added: Array.isArray(parsed?.added) ? parsed.added : [],
+        removedIds: Array.isArray(parsed?.removedIds) ? parsed.removedIds : [],
+      };
+    } catch {
+      return { added: [], removedIds: [] };
+    }
+  });
+
+  const activeAuditors = React.useMemo(() => {
+    const removedSet = new Set(auditorsConfig.removedIds);
+    const merged = [
+      ...AUDITORS.filter((a) => !removedSet.has(a.id)),
+      ...auditorsConfig.added.filter((a) => !removedSet.has(a.id)),
+    ];
+    return merged.length > 0 ? merged : AUDITORS;
+  }, [auditorsConfig]);
+
+  const persistAuditorsConfig = React.useCallback((next: { added: Array<{ id: string; name: string }>; removedIds: string[] }) => {
+    setAuditorsConfig(next);
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem("audit_custom_auditors_v1", JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+    }
+  }, []);
+
+  const handleAddAuditor = React.useCallback((name: string) => {
+    const clean = name.trim();
+    if (!clean) return;
+    const normalized = clean.toLowerCase();
+    const existingDefault = AUDITORS.find((a) => a.name.toLowerCase() === normalized);
+    if (existingDefault) {
+      persistAuditorsConfig({
+        ...auditorsConfig,
+        removedIds: auditorsConfig.removedIds.filter((id) => id !== existingDefault.id),
+      });
+      setSession((prev) => ({ ...prev, auditorId: existingDefault.id }));
+      return;
+    }
+    const existingAdded = auditorsConfig.added.find((a) => a.name.toLowerCase() === normalized);
+    if (existingAdded) {
+      persistAuditorsConfig({
+        ...auditorsConfig,
+        removedIds: auditorsConfig.removedIds.filter((id) => id !== existingAdded.id),
+      });
+      setSession((prev) => ({ ...prev, auditorId: existingAdded.id }));
+      return;
+    }
+    const newAuditor = { id: clean, name: clean };
+    persistAuditorsConfig({
+      added: [...auditorsConfig.added, newAuditor],
+      removedIds: auditorsConfig.removedIds.filter((id) => id !== clean),
+    });
+    setSession((prev) => ({ ...prev, auditorId: clean }));
+  }, [auditorsConfig, persistAuditorsConfig]);
+
+  const handleRemoveAuditor = React.useCallback((auditorId: string) => {
+    if (activeAuditors.length <= 1) return;
+    const isDefault = AUDITORS.some((a) => a.id === auditorId);
+    persistAuditorsConfig({
+      added: auditorsConfig.added.filter((a) => a.id !== auditorId),
+      removedIds: isDefault ? Array.from(new Set([...auditorsConfig.removedIds, auditorId])) : auditorsConfig.removedIds,
+    });
+    if (session.auditorId === auditorId) {
+      setSession((prev) => ({ ...prev, auditorId: "" }));
+    }
+  }, [activeAuditors.length, auditorsConfig, persistAuditorsConfig, session.auditorId]);
+
+  const selectedAuditorOption = activeAuditors.find((auditor) => auditor.id === session.auditorId)
+    ?? (session.auditorId ? { id: session.auditorId, name: resolveAuditorName(session.auditorId, activeAuditors) } : null);
   const auditBatchDisplayName = session.auditBatchName?.trim() || (session.location
     ? buildAuditBatchName(
         session.location,
@@ -842,7 +921,7 @@ function AuditApp() {
 
     try {
       if (hasWebhookUrl) {
-        const auditorName = AUDITORS.find((a) => a.id === updatedSession.auditorId)?.name || "N/A";
+        const auditorName = resolveAuditorName(updatedSession.auditorId, activeAuditors, "N/A");
         const templateItems = selectedAuditItems.length > 0
           ? selectedAuditItems
           : (audit.items as any) || [];
@@ -1346,7 +1425,7 @@ function AuditApp() {
       session.items.map(item => ({
         Fecha: session.date,
         Ubicacion: session.location,
-        Auditor: AUDITORS.find(a => a.id === session.auditorId)?.name || "N/A",
+        Auditor: resolveAuditorName(session.auditorId, activeAuditors, "N/A"),
         Puesto: session.role || item.category,
         Personal: session.staffName || "N/A",
         OR: session.orderNumber || "N/A",
@@ -1672,7 +1751,7 @@ function AuditApp() {
           repuestos: "",
         };
 
-    const auditorName = AUDITORS.find((auditor) => auditor.id === completeSession.auditorId)?.name || "N/A";
+    const auditorName = resolveAuditorName(completeSession.auditorId, activeAuditors, "N/A");
     let savedRemotely = false;
 
     try {
@@ -1983,8 +2062,8 @@ function AuditApp() {
   const downloadHistoryAuditPdf = (audit: AuditSession) => {
     const childAudits = audit.childAudits?.length ? audit.childAudits : [];
     const orderAudits = childAudits.filter((child) => child.role === "Ordenes" || child.entityType === "or");
-    const auditorName = AUDITORS.find((auditor) => auditor.id === audit.auditorId)?.name
-      || AUDITORS.find((auditor) => auditor.id === childAudits[0]?.auditorId)?.name
+    const auditorName = resolveAuditorName(audit.auditorId, activeAuditors, "")
+      || resolveAuditorName(childAudits[0]?.auditorId, activeAuditors, "")
       || "Auditor";
 
     if (orderAudits.length > 1) {
@@ -2150,7 +2229,7 @@ function AuditApp() {
             >
               <Suspense fallback={<div className="rounded-[1.8rem] border border-slate-200 bg-white p-6 text-sm font-bold text-slate-500">Cargando control físico...</div>}>
                 <StockControlView
-                  auditors={AUDITORS}
+                  auditors={activeAuditors}
                   defaultAuditorId={session.auditorId}
                   defaultLocation={session.location ?? "Jujuy"}
                   defaultBatchName={session.auditBatchName || auditBatchDisplayName}
@@ -2177,7 +2256,7 @@ function AuditApp() {
               <Suspense fallback={<div className="rounded-[1.8rem] border border-slate-200 bg-white p-6 text-sm font-bold text-slate-500">Cargando configuracion...</div>}>
                 <SetupView
                   dateLabel={session.date}
-                  auditors={AUDITORS}
+                  auditors={activeAuditors}
                   locations={LOCATIONS}
                   selectedAuditorId={session.auditorId}
                   selectedLocation={session.location}
@@ -2185,6 +2264,8 @@ function AuditApp() {
                   onSelectAuditor={(auditorId) => setSession({ ...session, auditorId })}
                   onSelectLocation={(location) => setSession({ ...session, location })}
                   onAuditNameChange={(auditBatchName) => setSession((current) => ({ ...current, auditBatchName }))}
+                  onAddAuditor={handleAddAuditor}
+                  onRemoveAuditor={handleRemoveAuditor}
                   onCancel={() => setView("dashboard")}
                   onContinue={handleSetupSubmit}
                 />
@@ -2577,7 +2658,7 @@ function AuditApp() {
                   onPrintOrderAudit={(audit) => generateAuditPdfReport({
                     appTitle,
                     session: audit,
-                    auditorName: AUDITORS.find((auditor) => auditor.id === audit.auditorId)?.name || "Auditor",
+                    auditorName: resolveAuditorName(audit.auditorId, activeAuditors, "Auditor"),
                     templateItems: selectedAuditItems,
                   })}
                   onSaveOrdersCampaign={clearSelectedRole}
@@ -2585,7 +2666,7 @@ function AuditApp() {
                   onPrintOrdersCampaign={() => generateOrdersCampaignPdf({
                     appTitle,
                     audits: currentBatchOrderAudits,
-                    auditorName: AUDITORS.find((auditor) => auditor.id === session.auditorId)?.name || "Auditor",
+                    auditorName: resolveAuditorName(session.auditorId, activeAuditors, "Auditor"),
                     sampleTarget: session.sampleTarget || 30,
                     templateItems: selectedAuditItems,
                   })}

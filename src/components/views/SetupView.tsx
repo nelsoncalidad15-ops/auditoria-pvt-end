@@ -1,4 +1,5 @@
-import { ArrowLeft, Calendar, Check, ChevronRight, ClipboardEdit, MapPin, User } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, Calendar, Check, ChevronRight, ClipboardEdit, MapPin, Plus, User, X } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Auditor, Location } from "../../types";
 
@@ -12,12 +13,37 @@ interface SetupViewProps {
   onSelectAuditor: (auditorId: string) => void;
   onSelectLocation: (location: Location) => void;
   onAuditNameChange?: (name: string) => void;
+  onAddAuditor?: (name: string) => void;
+  onRemoveAuditor?: (auditorId: string) => void;
   onCancel: () => void;
   onContinue: () => void;
 }
 
-export function SetupView({ dateLabel, auditors, locations, selectedAuditorId, selectedLocation, auditBatchDisplayName, onSelectAuditor, onSelectLocation, onAuditNameChange, onCancel, onContinue }: SetupViewProps) {
+export function SetupView({
+  dateLabel,
+  auditors,
+  locations,
+  selectedAuditorId,
+  selectedLocation,
+  auditBatchDisplayName,
+  onSelectAuditor,
+  onSelectLocation,
+  onAuditNameChange,
+  onAddAuditor,
+  onRemoveAuditor,
+  onCancel,
+  onContinue,
+}: SetupViewProps) {
+  const [isManagingAuditors, setIsManagingAuditors] = useState(false);
+  const [newAuditorName, setNewAuditorName] = useState("");
   const canContinue = Boolean(selectedAuditorId && selectedLocation);
+
+  const handleAddAuditor = () => {
+    const clean = newAuditorName.trim();
+    if (!clean) return;
+    onAddAuditor?.(clean);
+    setNewAuditorName("");
+  };
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 py-2">
@@ -32,13 +58,76 @@ export function SetupView({ dateLabel, auditors, locations, selectedAuditorId, s
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="grid gap-4 md:grid-cols-2">
-          <label className="space-y-2">
-            <span className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500"><User className="h-4 w-4" /> Auditor</span>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500"><User className="h-4 w-4" /> Auditor</span>
+              {(onAddAuditor || onRemoveAuditor) && (
+                <button
+                  type="button"
+                  onClick={() => setIsManagingAuditors((prev) => !prev)}
+                  className="text-[11px] font-bold text-blue-600 hover:underline"
+                >
+                  {isManagingAuditors ? "Listo" : "Gestionar"}
+                </button>
+              )}
+            </div>
             <select value={selectedAuditorId || ""} onChange={(event) => onSelectAuditor(event.target.value)} className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-bold text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10">
               <option value="">Seleccionar auditor</option>
               {auditors.map((auditor) => <option key={auditor.id} value={auditor.id}>{auditor.name}</option>)}
             </select>
-          </label>
+
+            {isManagingAuditors && (
+              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2.5">
+                <div className="flex flex-wrap gap-1.5">
+                  {auditors.map((auditor) => (
+                    <span
+                      key={auditor.id}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-700"
+                    >
+                      {auditor.name}
+                      {onRemoveAuditor && auditors.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => onRemoveAuditor(auditor.id)}
+                          title={`Quitar a ${auditor.name}`}
+                          className="ml-0.5 rounded p-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      )}
+                    </span>
+                  ))}
+                </div>
+
+                {onAddAuditor && (
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={newAuditorName}
+                      onChange={(e) => setNewAuditorName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleAddAuditor();
+                        }
+                      }}
+                      placeholder="Nombre del nuevo auditor..."
+                      className="h-9 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-900 outline-none focus:border-blue-500"
+                    />
+                    <button
+                      type="button"
+                      disabled={!newAuditorName.trim()}
+                      onClick={handleAddAuditor}
+                      className="inline-flex h-9 items-center gap-1 rounded-lg bg-slate-900 px-3 text-xs font-bold text-white transition hover:bg-blue-700 disabled:opacity-40"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Agregar
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
           <label className="space-y-2">
             <span className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500"><MapPin className="h-4 w-4" /> Sucursal</span>
             <select value={selectedLocation || ""} onChange={(event) => onSelectLocation(event.target.value as Location)} className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-bold text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10">

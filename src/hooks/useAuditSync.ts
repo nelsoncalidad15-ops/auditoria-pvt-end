@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { User as FirebaseUser } from "firebase/auth";
 import { addDoc, collection, onSnapshot, orderBy, query, Timestamp } from "firebase/firestore";
-import { AUDITORS } from "../constants";
+import { AUDITORS, resolveAuditorName } from "../constants";
 import { db, handleFirestoreError, OperationType } from "../firebase";
 import { buildAuditSyncPayload, deleteAuditFromWebhook, fetchAuditHistoryFromWebhook, sendAuditToWebhook } from "../services/audit-sync";
 import { AuditSession } from "../types";
@@ -278,7 +278,7 @@ export function useAuditSync({ isAuthReady, user, hasWebhookUrl, webhookUrl, has
 
     pendingLocalAudits.forEach((audit) => {
       syncingLocalAuditIdsRef.current.add(audit.id);
-      const auditorName = AUDITORS.find((auditor) => auditor.id === audit.auditorId)?.name || "N/A";
+      const auditorName = resolveAuditorName(audit.auditorId, AUDITORS, "N/A");
 
       void sendAuditToWebhook(
         webhookUrl,
