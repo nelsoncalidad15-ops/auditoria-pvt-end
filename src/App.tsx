@@ -713,31 +713,39 @@ function AuditApp() {
   void _SERVICE_ADVISOR_TARGET_CLIENTS;
   const _currentAuditBatchName = session.auditBatchName?.trim() || "";
   void _currentAuditBatchName;
-  const [auditorsConfig, setAuditorsConfig] = useState<{ added: Array<{ id: string; name: string }>; removedIds: string[] }>(() => {
-    if (typeof window === "undefined") return { added: [], removedIds: [] };
+  const [auditorsConfig, setAuditorsConfig] = useState<{ added: Array<{ id: string; name: string }>; removedIds: string[]; renamed?: Record<string, string> }>(() => {
+    if (typeof window === "undefined") return { added: [], removedIds: [], renamed: {} };
     try {
       const raw = window.localStorage.getItem("audit_custom_auditors_v1");
-      if (!raw) return { added: [], removedIds: [] };
+      if (!raw) return { added: [], removedIds: [], renamed: {} };
       const parsed = JSON.parse(raw);
       return {
         added: Array.isArray(parsed?.added) ? parsed.added : [],
         removedIds: Array.isArray(parsed?.removedIds) ? parsed.removedIds : [],
+        renamed: parsed?.renamed && typeof parsed.renamed === "object" ? parsed.renamed : {},
       };
     } catch {
-      return { added: [], removedIds: [] };
+      return { added: [], removedIds: [], renamed: {} };
     }
   });
 
   const activeAuditors = React.useMemo(() => {
     const removedSet = new Set(auditorsConfig.removedIds);
+    const renamed = auditorsConfig.renamed || {};
     const merged = [
-      ...AUDITORS.filter((a) => !removedSet.has(a.id)),
-      ...auditorsConfig.added.filter((a) => !removedSet.has(a.id)),
+      ...AUDITORS.filter((a) => !removedSet.has(a.id)).map((a) => ({
+        ...a,
+        name: renamed[a.id] || a.name,
+      })),
+      ...auditorsConfig.added.filter((a) => !removedSet.has(a.id)).map((a) => ({
+        ...a,
+        name: renamed[a.id] || a.name,
+      })),
     ];
     return merged.length > 0 ? merged : AUDITORS;
   }, [auditorsConfig]);
 
-  const persistAuditorsConfig = React.useCallback((next: { added: Array<{ id: string; name: string }>; removedIds: string[] }) => {
+  const persistAuditorsConfig = React.useCallback((next: { added: Array<{ id: string; name: string }>; removedIds: string[]; renamed?: Record<string, string> }) => {
     setAuditorsConfig(next);
     if (typeof window !== "undefined") {
       try {
@@ -776,6 +784,16 @@ function AuditApp() {
       removedIds: auditorsConfig.removedIds.filter((id) => id !== clean),
     });
     setSession((prev) => ({ ...prev, auditorId: clean }));
+  }, [auditorsConfig, persistAuditorsConfig]);
+
+  const handleRenameAuditor = React.useCallback((auditorId: string, newName: string) => {
+    const clean = newName.trim();
+    if (!clean) return;
+    persistAuditorsConfig({
+      ...auditorsConfig,
+      added: auditorsConfig.added.map((a) => (a.id === auditorId ? { ...a, name: clean } : a)),
+      renamed: { ...(auditorsConfig.renamed || {}), [auditorId]: clean },
+    });
   }, [auditorsConfig, persistAuditorsConfig]);
 
   const handleRemoveAuditor = React.useCallback((auditorId: string) => {
@@ -2272,6 +2290,7 @@ function AuditApp() {
                   onSelectLocation={(location) => setSession({ ...session, location })}
                   onAuditNameChange={(auditBatchName) => setSession((current) => ({ ...current, auditBatchName }))}
                   onAddAuditor={handleAddAuditor}
+                  onRenameAuditor={handleRenameAuditor}
                   onRemoveAuditor={handleRemoveAuditor}
                   onCancel={() => setView("dashboard")}
                   onContinue={handleSetupSubmit}

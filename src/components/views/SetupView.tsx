@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Calendar, Check, ChevronRight, ClipboardEdit, MapPin, Plus, User, X } from "lucide-react";
+import { ArrowLeft, Calendar, Check, ChevronRight, ClipboardEdit, MapPin, Pencil, Plus, User, X } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Auditor, Location } from "../../types";
 
@@ -14,6 +14,7 @@ interface SetupViewProps {
   onSelectLocation: (location: Location) => void;
   onAuditNameChange?: (name: string) => void;
   onAddAuditor?: (name: string) => void;
+  onRenameAuditor?: (auditorId: string, newName: string) => void;
   onRemoveAuditor?: (auditorId: string) => void;
   onCancel: () => void;
   onContinue: () => void;
@@ -30,13 +31,24 @@ export function SetupView({
   onSelectLocation,
   onAuditNameChange,
   onAddAuditor,
+  onRenameAuditor,
   onRemoveAuditor,
   onCancel,
   onContinue,
 }: SetupViewProps) {
   const [isManagingAuditors, setIsManagingAuditors] = useState(false);
   const [newAuditorName, setNewAuditorName] = useState("");
+  const [editingAuditorId, setEditingAuditorId] = useState<string | null>(null);
+  const [editingAuditorName, setEditingAuditorName] = useState("");
   const canContinue = Boolean(selectedAuditorId && selectedLocation);
+
+  const handleSaveRename = (auditorId: string) => {
+    const clean = editingAuditorName.trim();
+    if (!clean) return;
+    onRenameAuditor?.(auditorId, clean);
+    setEditingAuditorId(null);
+    setEditingAuditorName("");
+  };
 
   const handleAddAuditor = () => {
     const clean = newAuditorName.trim();
@@ -80,22 +92,71 @@ export function SetupView({
               <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2.5">
                 <div className="flex flex-wrap gap-1.5">
                   {auditors.map((auditor) => (
-                    <span
-                      key={auditor.id}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-700"
-                    >
-                      {auditor.name}
-                      {onRemoveAuditor && auditors.length > 1 && (
+                    editingAuditorId === auditor.id ? (
+                      <div key={auditor.id} className="inline-flex items-center gap-1 rounded-lg border border-blue-400 bg-white px-1.5 py-0.5">
+                        <input
+                          type="text"
+                          value={editingAuditorName}
+                          onChange={(e) => setEditingAuditorName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              handleSaveRename(auditor.id);
+                            } else if (e.key === "Escape") {
+                              setEditingAuditorId(null);
+                            }
+                          }}
+                          autoFocus
+                          className="h-6 w-32 bg-transparent px-1 text-xs font-bold text-slate-900 outline-none"
+                        />
                         <button
                           type="button"
-                          onClick={() => onRemoveAuditor(auditor.id)}
-                          title={`Quitar a ${auditor.name}`}
-                          className="ml-0.5 rounded p-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                          onClick={() => handleSaveRename(auditor.id)}
+                          title="Guardar nombre"
+                          className="rounded p-0.5 text-emerald-600 hover:bg-emerald-50"
                         >
-                          <X className="h-3 w-3" />
+                          <Check className="h-3.5 w-3.5" />
                         </button>
-                      )}
-                    </span>
+                        <button
+                          type="button"
+                          onClick={() => setEditingAuditorId(null)}
+                          title="Cancelar"
+                          className="rounded p-0.5 text-slate-400 hover:bg-slate-100"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <span
+                        key={auditor.id}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-700"
+                      >
+                        {auditor.name}
+                        {onRenameAuditor && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingAuditorId(auditor.id);
+                              setEditingAuditorName(auditor.name);
+                            }}
+                            title={`Editar nombre de ${auditor.name}`}
+                            className="ml-0.5 rounded p-0.5 text-slate-400 hover:bg-blue-50 hover:text-blue-600"
+                          >
+                            <Pencil className="h-3 w-3" />
+                          </button>
+                        )}
+                        {onRemoveAuditor && auditors.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => onRemoveAuditor(auditor.id)}
+                            title={`Quitar a ${auditor.name}`}
+                            className="rounded p-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        )}
+                      </span>
+                    )
                   ))}
                 </div>
 
