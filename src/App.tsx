@@ -24,7 +24,7 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { AppShell } from "./app/AppShell";
 import { AppStartGate } from "./app/AppStartGate";
-import { cn, createClientId } from "./lib/utils";
+import { cn, createClientId, getRenderablePhotoUrl } from "./lib/utils";
 import { buildAuditSyncPayload, reserveOrderInWebhook, sendAuditToWebhook } from "./services/audit-sync";
 import { 
   LOCATIONS, 
@@ -3131,9 +3131,15 @@ function AuditApp() {
                                     href={item.photoUrl} 
                                     target="_blank" 
                                     rel="noreferrer"
-                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition"
+                                    className="inline-flex items-center gap-2 p-1.5 pr-3 rounded-xl text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition"
                                   >
-                                    <Camera className="h-3 w-3" />
+                                    <img
+                                      src={getRenderablePhotoUrl(item.photoUrl)}
+                                      alt="Evidencia"
+                                      className="h-10 w-14 rounded-lg object-cover bg-slate-200"
+                                      onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
+                                    />
+                                    <Camera className="h-3.5 w-3.5 shrink-0" />
                                     Ver evidencia fotográfica
                                     <ExternalLink className="h-2.5 w-2.5 opacity-60" />
                                   </a>

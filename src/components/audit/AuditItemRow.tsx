@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Camera, CheckCircle2, History, Mic, MicOff, MinusCircle, Trash2, XCircle, HelpCircle, Info, Sparkles } from "lucide-react";
-import { cn } from "../../lib/utils";
+import { cn, getRenderablePhotoUrl } from "../../lib/utils";
 import { AuditItem, AuditItemPriority, CalculatedItemResult, OrResponsibleRole } from "../../types";
 
 interface AuditItemRowProps {
@@ -90,6 +90,7 @@ function AuditItemRowBase({
   const [showGuidance, setShowGuidance] = useState(false);
   const [isProcessingPhoto, setIsProcessingPhoto] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [photoLoadFailed, setPhotoLoadFailed] = useState(false);
   const [lastStatusChange, setLastStatusChange] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const recognitionRef = useRef<any>(null);
@@ -104,6 +105,11 @@ function AuditItemRowBase({
   
   const hasComment = Boolean(item?.comment?.trim());
   const hasPhoto = Boolean(item?.photoUrl);
+  const renderablePhotoUrl = getRenderablePhotoUrl(item?.photoUrl);
+
+  useEffect(() => {
+    setPhotoLoadFailed(false);
+  }, [item?.photoUrl]);
 
   useEffect(() => {
     if (item?.status === "fail" && requiresCommentOnFail && !item?.comment?.trim()) {
@@ -384,12 +390,65 @@ function AuditItemRowBase({
 
       <input ref={fileInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handlePhotoSelection} />
 
+      {hasPhoto && !showComment && (
+        <div className="flex items-center gap-2.5 rounded-xl border border-blue-100 bg-blue-50/40 p-2 dark:border-blue-500/20 dark:bg-blue-500/10" onClick={(e) => e.stopPropagation()}>
+          {!photoLoadFailed ? (
+            <a href={item?.photoUrl} target="_blank" rel="noreferrer" className="shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-700">
+              <img
+                src={renderablePhotoUrl}
+                alt="Evidencia adjunta"
+                onError={() => setPhotoLoadFailed(true)}
+                className="h-14 w-20 object-cover"
+              />
+            </a>
+          ) : null}
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-bold text-slate-700 dark:text-slate-200">Evidencia fotográfica adjunta</p>
+            <a
+              href={item?.photoUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="text-[10px] font-bold text-blue-600 hover:underline dark:text-blue-400"
+            >
+              Abrir foto completa
+            </a>
+          </div>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onPhotoUpdate(undefined); }}
+            title="Quitar foto"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
       <AnimatePresence>
         {showComment && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden space-y-4">
             {item?.photoUrl && (
               <div className="relative group rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
-                <img src={item.photoUrl} alt="Evidencia" className="w-full h-48 object-cover" />
+                {!photoLoadFailed ? (
+                  <a href={item.photoUrl} target="_blank" rel="noreferrer" className="block">
+                    <img
+                      src={renderablePhotoUrl}
+                      alt="Evidencia"
+                      onError={() => setPhotoLoadFailed(true)}
+                      className="w-full h-48 object-cover"
+                    />
+                  </a>
+                ) : (
+                  <a
+                    href={item.photoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex h-20 items-center justify-center gap-2 bg-slate-50 text-xs font-bold text-blue-600 hover:underline dark:bg-slate-800 dark:text-blue-400"
+                  >
+                    <Camera className="h-4 w-4" />
+                    Abrir evidencia en Google Drive
+                  </a>
+                )}
                 <button
                   onClick={(e) => { e.stopPropagation(); onPhotoUpdate(undefined); }}
                   className="absolute top-3 right-3 p-2 bg-red-500 text-white rounded-xl shadow-lg active:scale-90"

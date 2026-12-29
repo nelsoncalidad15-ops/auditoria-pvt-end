@@ -110,7 +110,11 @@ export function useAuditDrafts({ selectedRole, selectedStaff, session, sessionIt
       return;
     }
 
-    window.localStorage.setItem(AUDIT_DRAFTS_STORAGE_KEY, JSON.stringify(nextDrafts.map((draft) => normalizeDraft(draft))));
+    try {
+      window.localStorage.setItem(AUDIT_DRAFTS_STORAGE_KEY, JSON.stringify(nextDrafts.map((draft) => normalizeDraft(draft))));
+    } catch {
+      // Ignore quota errors when drafts contain large inline photos
+    }
   }, []);
 
   const removeDraftAudit = useCallback((draftId: string) => {

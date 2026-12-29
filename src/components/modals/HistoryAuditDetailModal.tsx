@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 
 import { AuditSession } from "../../types";
-import { cn } from "../../lib/utils";
+import { cn, getRenderablePhotoUrl } from "../../lib/utils";
 import { Button } from "../ui/Button";
 
 interface HistoryAuditDetailModalProps {
@@ -91,6 +91,26 @@ export function HistoryAuditDetailModal({ audit, isOpen, onClose }: HistoryAudit
                     </div>
                     {item.comment && (
                       <p className="mt-2 text-xs font-medium italic leading-relaxed text-slate-500">"{item.comment}"</p>
+                    )}
+                    {item.photoUrl && (
+                      <div className="mt-2.5 flex items-center gap-3">
+                        <a
+                          href={item.photoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="group inline-flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-1.5 pr-3 transition hover:border-blue-300 hover:bg-blue-50/40"
+                        >
+                          <img
+                            src={getRenderablePhotoUrl(item.photoUrl)}
+                            alt="Evidencia"
+                            className="h-12 w-16 rounded-lg object-cover bg-slate-200"
+                            onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
+                          />
+                          <span className="text-[11px] font-bold text-blue-700 group-hover:underline">
+                            Ver evidencia fotográfica
+                          </span>
+                        </a>
+                      </div>
                     )}
                   </article>
                 ))}
