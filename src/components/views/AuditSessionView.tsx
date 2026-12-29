@@ -678,15 +678,80 @@ export function AuditSessionView({
             </div>
 
             {/* Cierre de Auditoría */}
-            <div className="grid grid-cols-1 gap-4">
-              <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-2">Observaciones Generales</label>
+            <div className="space-y-3 rounded-xl border border-slate-200/90 bg-white p-4 dark:border-white/10 dark:bg-slate-900">
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Observaciones generales <span className="font-normal normal-case">(opcional)</span>
+                </label>
                 <textarea
-                  placeholder="Escribe aquí cualquier observación adicional sobre la auditoría..."
+                  placeholder="Escribí alguna observación adicional sobre esta auditoría..."
                   value={session.notes || ""}
                   onChange={(e) => setSession({ ...session, notes: e.target.value })}
-                  className="w-full px-5 py-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/5 rounded-2xl font-medium text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[--accent-neon]/20 shadow-lg min-h-[96px] resize-y"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-white/10 dark:bg-slate-800 dark:text-white min-h-[76px] resize-y"
                 />
+              </div>
+
+              {/* Minimalist Bottom Finish Bar (right where you finish the last question) */}
+              <div className="flex flex-col gap-3 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between dark:border-white/5">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span
+                    className={cn(
+                      "rounded-md px-2 py-0.5 font-black tabular-nums",
+                      currentCompliance >= 90
+                        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
+                        : currentCompliance >= 70
+                          ? "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
+                          : "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400"
+                    )}
+                  >
+                    Resultado {currentCompliance}%
+                  </span>
+                  <span className="font-semibold text-slate-500 tabular-nums">
+                    {answeredItemsCount} / {totalItemsCount} respondidas
+                  </span>
+                  {requiredPendingCount > 0 && (
+                    <span className="text-[11px] font-bold text-amber-600">
+                      · Faltan {requiredPendingCount} obligatoria{requiredPendingCount === 1 ? "" : "s"}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {(isOrdersAudit || isServiceAdvisorAudit || isTechnicianAudit) && (
+                    <button
+                      type="button"
+                      onClick={() => handleAuditSubmit("continue")}
+                      disabled={isSubmitDisabled}
+                      className={cn(
+                        "inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border px-4 text-xs font-bold transition active:scale-95",
+                        !isSubmitDisabled
+                          ? "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300"
+                          : "border-slate-200 bg-slate-50 text-slate-300 cursor-not-allowed dark:border-white/5 dark:bg-slate-800/50"
+                      )}
+                    >
+                      <Save className="h-3.5 w-3.5" />
+                      <span>{isServiceAdvisorAudit ? "Próximo cliente" : isTechnicianAudit ? "Próximo técnico" : "Próxima orden"}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleAuditSubmit("finish")}
+                    disabled={isSubmitDisabled}
+                    className={cn(
+                      "inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-5 text-xs font-bold transition active:scale-95",
+                      !isSubmitDisabled
+                        ? "bg-slate-950 text-white hover:bg-blue-700 dark:bg-white dark:text-slate-950"
+                        : "bg-slate-100 text-slate-400 cursor-not-allowed dark:bg-slate-800"
+                    )}
+                  >
+                    {isSendingToSheet ? (
+                      <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current/30 border-t-current" />
+                    ) : (
+                      <Save className="h-3.5 w-3.5" />
+                    )}
+                    <span>{isSendingToSheet ? "Guardando..." : "Guardar y cerrar"}</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -789,33 +854,50 @@ export function AuditSessionView({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-x-4">
-              <div className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Estado del borrador</span>
-                <span className={cn(
-                  "text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg",
-                  draftSaveState === "saved" ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20" : "bg-amber-500/10 text-amber-500 border border-amber-500/20"
-                )}>{draftSaveStateLabel}</span>
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 py-1.5 dark:border-slate-800">
+                <span className="font-semibold text-slate-500">Borrador</span>
+                <span
+                  title={draftSaveStateLabel}
+                  className={cn(
+                    "rounded-md px-2 py-0.5 text-[10px] font-bold",
+                    draftSaveState === "saved"
+                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
+                      : "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
+                  )}
+                >
+                  {draftSaveState === "saved" ? "Guardado local" : draftSaveState === "saving" ? "Guardando..." : "Sin cambios"}
+                </span>
               </div>
-              
+
               {session.location && (
-                <div className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Sucursal</span>
-                  <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-tight">{session.location}</span>
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 py-1.5 dark:border-slate-800">
+                  <span className="font-semibold text-slate-500">Sucursal</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{session.location}</span>
                 </div>
               )}
 
-              <div className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">{isOrdersAudit ? "OR auditadas" : "Completados"}</span>
-                <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-tight">{isOrdersAudit ? `${completedOrderCount} / ${session.sampleTarget || 30}` : `${answeredItemsCount} / ${totalItemsCount}`}</span>
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 py-1.5 dark:border-slate-800">
+                <span className="font-semibold text-slate-500">{isOrdersAudit ? "OR auditadas" : "Respondidas"}</span>
+                <span className="font-bold text-slate-900 tabular-nums dark:text-white">
+                  {isOrdersAudit ? `${completedOrderCount} / ${session.sampleTarget || 30}` : `${answeredItemsCount} / ${totalItemsCount}`}
+                </span>
               </div>
 
-              <div className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">{isGlobalAudit ? `Resultado ${activeAuditBlock}` : "Resultado Actual"}</span>
-                <span className={cn(
-                  "text-[11px] font-black uppercase tracking-tight px-2 py-0.5 rounded-md",
-                  currentCompliance >= 90 ? "text-emerald-500 bg-emerald-500/5" : currentCompliance >= 70 ? "text-amber-500 bg-amber-500/5" : "text-red-500 bg-red-500/5"
-                )}>{currentCompliance}%</span>
+              <div className="flex items-center justify-between gap-2 py-1.5">
+                <span className="font-semibold text-slate-500">{isGlobalAudit ? `Resultado ${activeAuditBlock}` : "Resultado actual"}</span>
+                <span
+                  className={cn(
+                    "rounded-md px-2 py-0.5 font-black tabular-nums",
+                    currentCompliance >= 90
+                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
+                      : currentCompliance >= 70
+                        ? "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
+                        : "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400"
+                  )}
+                >
+                  {currentCompliance}%
+                </span>
               </div>
             </div>
 

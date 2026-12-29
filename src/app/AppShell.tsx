@@ -74,7 +74,7 @@ export function AppShell({
   children,
 }: AppShellProps) {
   return (
-    <div className="audit-app-shell min-h-screen flex transition-colors duration-300 overflow-x-hidden relative">
+    <div className="audit-app-shell min-h-screen flex transition-colors duration-300 overflow-x-clip relative">
       {/* Premium Background Elements */}
       <div className="fixed inset-0 pointer-events-none z-0 bg-[linear-gradient(180deg,#f8fafc_0%,#f3f6fa_100%)] dark:bg-[linear-gradient(180deg,#0b1120_0%,#0f172a_100%)]" />
 
