@@ -109,7 +109,6 @@ export function AuditSessionView({
   handleAuditSubmit,
   getAuditItemStatusLabel,
   formatPreDeliveryLegajoQuestion,
-  currentStaffAuditCount = 0,
   completedOrderCount = 0,
   recentStaffAudits = [],
   onOpenPhysicalStockControl,
@@ -345,7 +344,41 @@ export function AuditSessionView({
                 </button>
               </div>
 
-              {(isOrdersAudit || isServiceAdvisorAudit || isTechnicianAudit) && (
+              {isOrdersAudit ? (
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 dark:border-white/10 dark:bg-slate-800/40">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    {session.orderNumber && (
+                      <span className="font-black text-slate-900 tabular-nums dark:text-white">
+                        OR {session.orderNumber}
+                      </span>
+                    )}
+                    {staffName && (
+                      <>
+                        <span className="text-slate-300 dark:text-slate-600">·</span>
+                        <span className="font-bold text-slate-700 dark:text-slate-200">{staffName}</span>
+                      </>
+                    )}
+                    {session.participants?.tecnico && (
+                      <>
+                        <span className="text-slate-300 dark:text-slate-600">·</span>
+                        <span className="font-medium text-slate-500 dark:text-slate-400">Téc: {session.participants.tecnico}</span>
+                      </>
+                    )}
+                    <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 tabular-nums dark:bg-blue-500/15 dark:text-blue-300">
+                      OR {completedOrderCount + 1} / {session.sampleTarget || 30}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsEditSessionModalOpen(true)}
+                    className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-600 transition hover:border-slate-300 hover:text-slate-900 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200"
+                    title="Editar asesor, número de OR o participantes"
+                  >
+                    <Pencil className="h-3 w-3" />
+                    <span>Editar</span>
+                  </button>
+                </div>
+              ) : (isServiceAdvisorAudit || isTechnicianAudit) && (
                 <div className="mb-4 flex flex-wrap items-center gap-2">
                   {staffName && (
                     <div className="rounded-2xl bg-blue-500/5 border border-blue-500/10 px-4 py-2 flex items-center justify-between gap-3 shadow-sm hover:border-blue-500/30 transition">
@@ -353,7 +386,7 @@ export function AuditSessionView({
                         <div className="h-2.5 w-2.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)]" />
                         <div>
                           <p className="text-[9px] font-black uppercase tracking-widest text-slate-500 leading-none mb-1">
-                            {isServiceAdvisorAudit ? "Asesor de Servicio" : isTechnicianAudit ? "Técnico" : "Responsable (Asesor)"}
+                            {isServiceAdvisorAudit ? "Asesor de Servicio" : "Técnico"}
                           </p>
                           <p className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-tight">{staffName}</p>
                         </div>
@@ -362,7 +395,7 @@ export function AuditSessionView({
                         type="button"
                         onClick={() => setIsEditSessionModalOpen(true)}
                         className="ml-2 inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-black text-blue-700 shadow-sm transition hover:bg-blue-50 hover:border-blue-300 active:scale-95 dark:border-white/10 dark:bg-slate-800 dark:text-blue-300"
-                        title="Cambiar asesor de servicio"
+                        title="Cambiar colaborador"
                       >
                         <Pencil className="h-3 w-3" />
                         <span>Cambiar</span>
@@ -388,15 +421,6 @@ export function AuditSessionView({
                       </button>
                     </div>
                   )}
-                  {isOrdersAudit && (
-                    <div className="rounded-2xl bg-emerald-500/5 border border-emerald-500/10 px-4 py-2.5 flex items-center gap-3">
-                      <div className="h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
-                      <div>
-                        <p className="text-[9px] font-black uppercase tracking-widest text-slate-500 leading-none mb-1">Lote de ORs</p>
-                        <p className="text-sm font-black text-emerald-600 uppercase tracking-tight">OR {currentStaffAuditCount + 1} de {session.sampleTarget || 30}</p>
-                      </div>
-                    </div>
-                  )}
                   {session.clientIdentifier && (
                     <div className="rounded-2xl bg-amber-500/5 border border-amber-500/10 px-4 py-2.5 flex items-center gap-3">
                       <div className="h-2.5 w-2.5 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.8)]" />
@@ -406,16 +430,6 @@ export function AuditSessionView({
                       </div>
                     </div>
                   )}
-                  {/* Botón directo para editar datos */}
-                  <button
-                    type="button"
-                    onClick={() => setIsEditSessionModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-black uppercase tracking-wider text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-300 active:scale-95 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200"
-                    title="Editar asesor, número de OR o participantes"
-                  >
-                    <Pencil className="h-3.5 w-3.5 text-blue-600" />
-                    <span>Editar datos OR</span>
-                  </button>
                 </div>
               )}
 
@@ -635,7 +649,7 @@ export function AuditSessionView({
                 <h2 className="text-xl font-black text-slate-950 dark:text-white leading-tight uppercase italic">{isGlobalAudit ? activeAuditBlock : selectedRole}</h2>
               </div>
               <div className="relative h-12 w-12 flex items-center justify-center">
-                <svg className="h-full w-full transform -rotate-90">
+                <svg viewBox="0 0 64 64" className="h-full w-full transform -rotate-90">
                   <circle
                     cx="32"
                     cy="32"

@@ -248,7 +248,7 @@ function AuditItemRowBase({
       onClick={onActivate}
       className={cn(
         "premium-card scroll-mt-32 transition-all duration-500",
-        compact ? "p-3.5 space-y-2.5" : "p-5 space-y-4",
+        compact ? "rounded-xl border border-slate-200/80 p-3 space-y-2 shadow-none" : "p-5 space-y-4",
         item?.status === "pass" ? "bg-emerald-500/5 border-emerald-500/20 shadow-emerald-500/5" :
         item?.status === "fail" ? "bg-red-500/5 border-red-500/20 shadow-red-500/5" :
         item?.status === "na" ? "bg-slate-500/5 border-slate-500/10 opacity-70" :
@@ -329,7 +329,7 @@ function AuditItemRowBase({
                   }}
                   className={cn(
                     "flex flex-col items-center justify-center gap-1 border-2 transition-all active:scale-95 relative overflow-hidden",
-                    compact ? "h-14 w-[4.25rem] rounded-2xl" : "h-20 w-24 md:h-16 md:w-20 rounded-[2rem]",
+                    compact ? "h-9 px-3 min-w-[3.75rem] rounded-lg !flex-row !border" : "h-20 w-24 md:h-16 md:w-20 rounded-[2rem]",
                     item?.status === btn.id
                       ? `${btn.bg} border-transparent text-white shadow-lg`
                       : "bg-white dark:bg-slate-900 border-slate-100 dark:border-white/5 text-slate-500 hover:border-slate-200 dark:hover:border-white/10",
@@ -347,7 +347,7 @@ function AuditItemRowBase({
                       />
                     )}
                   </AnimatePresence>
-                  <btn.icon className={cn(compact ? "h-5 w-5" : "h-6 w-6", "relative z-10 transition-transform", item?.status === btn.id && "scale-110")} />
+                  <btn.icon className={cn(compact ? "h-3.5 w-3.5" : "h-6 w-6", "relative z-10 transition-transform", item?.status === btn.id && "scale-110")} />
                   <span className="text-[10px] font-black uppercase tracking-widest relative z-10">{btn.label}</span>
                 </button>
               ))}
@@ -359,7 +359,7 @@ function AuditItemRowBase({
         <button
           onClick={(e) => { e.stopPropagation(); setShowComment(!showComment); }}
           className={cn(
-            "flex-1 h-10 rounded-xl flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest transition-all",
+            compact ? "flex-1 h-7 rounded-lg flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-wider transition-all" : "flex-1 h-10 rounded-xl flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest transition-all",
             showComment || hasComment ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700"
           )}
         >
@@ -371,7 +371,7 @@ function AuditItemRowBase({
           onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }}
           disabled={isProcessingPhoto}
           className={cn(
-            "flex-1 h-10 rounded-xl flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700",
+            compact ? "flex-1 h-7 rounded-lg flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700" : "flex-1 h-10 rounded-xl flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700",
             hasPhoto && "text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-500/20",
             item?.status === "fail" && !hasPhoto && "border border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100"
           )}

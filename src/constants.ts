@@ -30,7 +30,7 @@ export const OR_SECTOR_LABELS: Record<OrAuditSector, string> = {
 };
 
 export const OR_PARTICIPANTS = {
-  asesorServicio: ["Mauro Gutierrez", "Cristian Cardozo", "Carlos Farina", "Tatiana Moreno", "Tatiana"],
+  asesorServicio: ["Mauro Gutierrez", "Cristian Cardozo", "Carlos Farina", "Tatiana Moreno"],
   tecnico: ["J. Araya", "N. Poclava", "R. Garcia", "P. Fernandez", "E. Cruz", "I. Alanoca"],
   controller: ["Marcelo Pereyra", "Nelson Notario"],
   lavador: ["Claudio Bravo", "Santiago Silva", "Alejandro Mamani", "Sin lavado"],

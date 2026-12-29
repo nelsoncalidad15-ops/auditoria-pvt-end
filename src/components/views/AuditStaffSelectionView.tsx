@@ -24,6 +24,7 @@ import { AuditSession, OrAuditParticipants } from "../../types";
 import { OR_PARTICIPANTS } from "../../constants";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/Button";
+import { OrdersCampaignView } from "./OrdersCampaignView";
 
 interface AuditStaffSelectionViewProps {
   role: string;
@@ -179,6 +180,35 @@ export function AuditStaffSelectionView({
     if (!selectedStaffNames.includes(selectedStaff)) onSelectStaff(selectedStaffNames[0]);
     setIsCampaignEditing(false);
   };
+
+  if (isOrdersAudit) {
+    return (
+      <OrdersCampaignView
+        staffList={staffList}
+        selectedStaff={selectedStaff}
+        onSelectStaff={onSelectStaff}
+        participants={participants}
+        onParticipantChange={onParticipantChange}
+        participantOptions={participantOptions}
+        orderNumber={orderNumber}
+        onOrderNumberChange={onOrderNumberChange}
+        onContinue={onContinue}
+        staffProgress={staffProgress}
+        sampleTarget={sampleTarget}
+        selectedStaffNames={selectedStaffNames}
+        onSampleTargetChange={onSampleTargetChange}
+        onSelectedStaffNamesChange={onSelectedStaffNamesChange}
+        orderAudits={orderAudits}
+        onViewOrderAudit={onViewOrderAudit}
+        onEditOrderAudit={onEditOrderAudit}
+        onPrintOrderAudit={onPrintOrderAudit}
+        onReassignOrderAdvisor={onReassignOrderAdvisor}
+        onSaveOrdersCampaign={onSaveOrdersCampaign}
+        onFinishOrdersCampaign={onFinishOrdersCampaign}
+        onPrintOrdersCampaign={onPrintOrdersCampaign}
+      />
+    );
+  }
 
   return (
     <div className="space-y-4">
