@@ -9,10 +9,11 @@ import {
   PackageCheck,
   Pencil
 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { cn } from "../../lib/utils";
 import { AuditSession, AuditTemplateItem, CalculatedItemResult, ProcessResult, Role, OrAuditParticipants } from "../../types";
+import { CAMPAIGN_ROLE_LABELS, calculateRoleScores } from "../../services/or-audit";
 import { AuditItemRow } from "../audit/AuditItemRow";
 import { EditSessionMetadataModal } from "../modals/EditSessionMetadataModal";
 
@@ -116,6 +117,7 @@ export function AuditSessionView({
   onStaffChange,
 }: AuditSessionViewProps) {
   const [isEditSessionModalOpen, setIsEditSessionModalOpen] = useState(false);
+  const [ordersFilter, setOrdersFilter] = useState<"all" | "pending" | "fail">("all");
   const sessionItems = session.items || [];
   const staffName = session.participants?.asesorServicio || session.staffName;
   
@@ -165,6 +167,48 @@ export function AuditSessionView({
 
   const preDeliveryGeneralItems = visibleAuditItems.filter((item) => !(item.block || "").startsWith("Legajo auditado "));
 
+  const liveRoleScores = useMemo(() => {
+    if (!isOrdersAudit) return [];
+    const mapped = visibleAuditItems.map((template) => {
+      const existing = sessionItems.find((s) => s.id === template.id || s.question === template.text);
+      return {
+        id: template.id,
+        question: template.text,
+        category: selectedRole || "Ordenes",
+        status: existing?.status,
+        weight: template.weight ?? 1,
+        responsibleRoles: template.responsibleRoles ?? existing?.responsibleRoles ?? [],
+      };
+    });
+    return calculateRoleScores(mapped, true, visibleAuditItems);
+  }, [isOrdersAudit, visibleAuditItems, sessionItems, selectedRole]);
+
+  const pendingFilterCount = useMemo(() => {
+    if (!isOrdersAudit) return 0;
+    return visibleAuditItems.filter(
+      (template) => !sessionItems.some((s) => (s.id === template.id || s.question === template.text) && s.status)
+    ).length;
+  }, [isOrdersAudit, visibleAuditItems, sessionItems]);
+
+  const failFilterCount = useMemo(() => {
+    if (!isOrdersAudit) return 0;
+    return visibleAuditItems.filter((template) =>
+      sessionItems.some((s) => (s.id === template.id || s.question === template.text) && s.status === "fail")
+    ).length;
+  }, [isOrdersAudit, visibleAuditItems, sessionItems]);
+
+  const filteredOrderItems = useMemo(() => {
+    if (!isOrdersAudit || ordersFilter === "all") return visibleAuditItems;
+    if (ordersFilter === "pending") {
+      return visibleAuditItems.filter(
+        (template) => !sessionItems.some((s) => (s.id === template.id || s.question === template.text) && s.status)
+      );
+    }
+    return visibleAuditItems.filter((template) =>
+      sessionItems.some((s) => (s.id === template.id || s.question === template.text) && s.status === "fail")
+    );
+  }, [isOrdersAudit, ordersFilter, visibleAuditItems, sessionItems]);
+
   return (
     <div className="audit-session-view">
       {/* Mobile Top Progress Bar */}
@@ -179,10 +223,10 @@ export function AuditSessionView({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_290px]">
         
-        {/* Contenido Principal (Ahora a la izquierda) */}
-        <div className="space-y-6 order-1">
+        {/* Contenido Principal (Izquierda) */}
+        <div className="space-y-4 order-1 min-w-0">
           {selectedRole === "Repuestos" && onOpenPhysicalStockControl && (
             <section className="flex flex-col gap-4 rounded-[1.6rem] border border-emerald-200 bg-emerald-50 p-5 md:flex-row md:items-center md:justify-between dark:border-emerald-900/50 dark:bg-emerald-950/20">
               <div className="flex items-start gap-3">
@@ -455,7 +499,31 @@ export function AuditSessionView({
               />
 
 
-              <div className={isOrdersAudit ? "space-y-2.5" : "space-y-4"}>
+              {isOrdersAudit && (
+                <div className="mb-3 flex flex-wrap items-center gap-1.5">
+                  {[
+                    { id: "all" as const, label: `Todas (${visibleAuditItems.length})` },
+                    { id: "pending" as const, label: `Pendientes (${pendingFilterCount})` },
+                    { id: "fail" as const, label: `Desvíos (${failFilterCount})` },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setOrdersFilter(tab.id)}
+                      className={cn(
+                        "h-7 rounded-lg border px-2.5 text-[11px] font-bold transition",
+                        ordersFilter === tab.id
+                          ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300"
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className={isOrdersAudit ? "space-y-2" : "space-y-4"}>
                 {isPreDeliveryAudit ? (
                   <>
                     {preDeliverySection === "general" ? (
@@ -528,8 +596,23 @@ export function AuditSessionView({
                       )
                     )}
                   </>
+                ) : (isOrdersAudit && filteredOrderItems.length === 0) ? (
+                  <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center">
+                    <p className="text-xs font-bold text-slate-600">
+                      {ordersFilter === "pending"
+                        ? "No quedan ítems pendientes en esta OR."
+                        : "No hay desvíos registrados en esta OR."}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setOrdersFilter("all")}
+                      className="mt-2 text-xs font-bold text-blue-600 hover:underline"
+                    >
+                      Ver todas las preguntas
+                    </button>
+                  </div>
                 ) : (
-                  visibleAuditItems.map((auditItem, index) => (
+                  (isOrdersAudit ? filteredOrderItems : visibleAuditItems).map((auditItem, index) => (
                     <AuditItemRow
                       key={auditItem.id}
                       rowId={`audit-item-${auditItem.id}`}
@@ -616,8 +699,8 @@ export function AuditSessionView({
           </div>
         </div>
 
-        {/* Sidebar de Auditoría (Ahora a la derecha) */}
-        <aside className="block space-y-4 order-2">
+        {/* Sidebar de Auditoría (Sticky a la derecha en desktop) */}
+        <aside className="block space-y-3 order-2 lg:sticky lg:top-20 self-start">
           {isGlobalAudit && (
             <div className="premium-card p-6 bg-slate-950 text-white border-white/10 shadow-2xl">
               <div className="flex items-center justify-between mb-4">
@@ -706,7 +789,7 @@ export function AuditSessionView({
               </div>
             </div>
 
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <div className="mt-4 grid gap-2 grid-cols-1">
                 <button
                   onClick={() => handleAuditSubmit("finish")}
                   disabled={isSubmitDisabled}
@@ -748,6 +831,35 @@ export function AuditSessionView({
                   </button>
                 )}
             </div>
+
+            {isOrdersAudit && liveRoleScores.length > 0 && (
+              <div className="mt-4 border-t border-slate-100 pt-3 dark:border-white/5">
+                <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  Puntaje por rol
+                </p>
+                <div className="space-y-1.5">
+                  {liveRoleScores.map((rs) => (
+                    <div key={rs.role} className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-slate-600 dark:text-slate-300">
+                        {CAMPAIGN_ROLE_LABELS[rs.role] || rs.role}
+                      </span>
+                      <span
+                        className={cn(
+                          "font-black tabular-nums",
+                          rs.compliance >= 90
+                            ? "text-emerald-600"
+                            : rs.compliance >= 70
+                              ? "text-amber-600"
+                              : "text-rose-600"
+                        )}
+                      >
+                        {rs.compliance}%
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
             
             {itemsRequiringComment.length > 0 && (
               <div className="mt-6 space-y-3">
