@@ -9,6 +9,7 @@ import {
 } from "./or-audit";
 import { getStoredAuditCategories } from "./audit-structure";
 import { OR_CHECKLIST_ITEMS } from "../constants";
+import { getRenderablePhotoUrl } from "../lib/utils";
 
 // Colores corporativos
 const COLOR_DARK_BLUE: [number, number, number] = [12, 35, 64];
@@ -92,6 +93,156 @@ type PdfWithTable = jsPDF & { lastAutoTable?: { finalY?: number } };
 
 function getLastY(pdf: PdfWithTable, fallback: number) {
   return (pdf as PdfWithTable).lastAutoTable?.finalY ?? fallback;
+}
+
+async function loadPhotoForPdf(rawUrl?: string): Promise<string | null> {
+  const clean = (rawUrl || "").trim();
+  if (!clean) return null;
+  if (clean.startsWith("data:image/")) return clean;
+
+  const renderableUrl = getRenderablePhotoUrl(clean);
+  if (!renderableUrl) return null;
+
+  return new Promise<string | null>((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    const timer = window.setTimeout(() => resolve(null), 6000);
+
+    img.onload = () => {
+      window.clearTimeout(timer);
+      try {
+        const maxSide = 800;
+        const scale = Math.min(1, maxSide / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+        canvas.height = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(null);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.78));
+      } catch {
+        resolve(null);
+      }
+    };
+
+    img.onerror = () => {
+      window.clearTimeout(timer);
+      resolve(null);
+    };
+
+    img.src = renderableUrl;
+  });
+}
+
+interface PhotoEvidenceEntry {
+  title: string;
+  subtitle: string;
+  note: string;
+  photoUrl: string;
+}
+
+async function drawPhotoEvidenceSection(
+  pdf: jsPDF,
+  entries: PhotoEvidenceEntry[],
+  footerLabel: string
+) {
+  if (entries.length === 0) return;
+
+  const loaded = await Promise.all(
+    entries.map(async (entry) => ({
+      ...entry,
+      dataUrl: await loadPhotoForPdf(entry.photoUrl),
+    }))
+  );
+
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const marginX = 14;
+  const gapX = 6;
+  const cardW = (pageWidth - marginX * 2 - gapX) / 2;
+  const cardH = 74;
+  const imgH = 44;
+
+  const startNewPhotoPage = (isContinuation: boolean) => {
+    pdf.addPage();
+    pdf.setFillColor(...COLOR_DARK_BLUE);
+    pdf.roundedRect(marginX, 14, pageWidth - marginX * 2, 10, 1.5, 1.5, "F");
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(10);
+    pdf.setTextColor(255, 255, 255);
+    pdf.text(
+      isContinuation ? "Evidencia fotográfica (continuación)" : `Evidencia fotográfica (${entries.length})`,
+      marginX + 5,
+      20.8
+    );
+    drawPageFooter(pdf, footerLabel);
+    return 29;
+  };
+
+  let y = startNewPhotoPage(false);
+
+  loaded.forEach((entry, idx) => {
+    const col = idx % 2;
+    if (col === 0 && idx > 0) {
+      y += cardH + 6;
+    }
+    if (y + cardH > pageHeight - 14) {
+      y = startNewPhotoPage(true);
+    }
+
+    const x = marginX + col * (cardW + gapX);
+    pdf.setDrawColor(218, 226, 236);
+    pdf.setFillColor(255, 255, 255);
+    pdf.roundedRect(x, y, cardW, cardH, 2, 2, "FD");
+
+    // Image box
+    const imgX = x + 3;
+    const imgY = y + 3;
+    const imgW = cardW - 6;
+    pdf.setFillColor(...COLOR_LIGHT_GRAY);
+    pdf.roundedRect(imgX, imgY, imgW, imgH, 1.5, 1.5, "F");
+
+    if (entry.dataUrl) {
+      try {
+        pdf.addImage(entry.dataUrl, "JPEG", imgX, imgY, imgW, imgH, undefined, "FAST");
+      } catch {
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(8);
+        pdf.setTextColor(...COLOR_MID_BLUE);
+        pdf.text("Abrir foto en Google Drive", imgX + imgW / 2, imgY + imgH / 2, { align: "center" });
+      }
+    } else {
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(8);
+      pdf.setTextColor(...COLOR_MID_BLUE);
+      pdf.text("Abrir foto en Google Drive", imgX + imgW / 2, imgY + imgH / 2, { align: "center" });
+    }
+    pdf.link(imgX, imgY, imgW, imgH, { url: entry.photoUrl });
+
+    // Caption
+    const textY = imgY + imgH + 4.5;
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(7.5);
+    pdf.setTextColor(...COLOR_TEXT_DARK);
+    const titleLines = pdf.splitTextToSize(entry.title, imgW).slice(0, 2);
+    pdf.text(titleLines, imgX, textY);
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(7);
+    pdf.setTextColor(...COLOR_TEXT_MUTED);
+    const metaText = entry.note ? `${entry.subtitle} · ${entry.note}` : entry.subtitle;
+    const metaLines = pdf.splitTextToSize(metaText, imgW).slice(0, 2);
+    pdf.text(metaLines, imgX, textY + titleLines.length * 3.5 + 1);
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(6.8);
+    pdf.setTextColor(...COLOR_MID_BLUE);
+    pdf.text("Abrir original ↗", x + cardW - 3, y + cardH - 2.5, { align: "right" });
+    pdf.link(x + cardW - 26, y + cardH - 6, 23, 5, { url: entry.photoUrl });
+  });
 }
 
 function drawPageFooter(pdf: jsPDF, label: string) {
@@ -394,7 +545,7 @@ function drawSectionDetailPage(
       fontSize: 8.5,
     },
     body: items.map((templateItem, idx) => {
-      const answer = session.items.find((s) => s.question === templateItem.text);
+      const answer = session.items.find((s) => s.id === templateItem.id || s.question === templateItem.text);
       return [
         String(idx + 1),
         templateItem.text,
@@ -413,7 +564,7 @@ function drawSectionDetailPage(
     didParseCell: (data) => {
       if (data.section === "body" && data.column.index === 2) {
         const status = items[data.row.index]
-          ? session.items.find((s) => s.question === items[data.row.index].text)?.status
+          ? session.items.find((s) => s.id === items[data.row.index].id || s.question === items[data.row.index].text)?.status
           : undefined;
         data.cell.styles.textColor = getStatusColor(status);
         data.cell.styles.fontStyle = "bold";
@@ -442,7 +593,7 @@ function drawSectionDetailPage(
 
 // Export principal para auditoría individual
 
-export function generateAuditPdfReport(params: {
+export async function generateAuditPdfReport(params: {
   appTitle: string;
   session: AuditSession;
   auditorName: string;
@@ -451,6 +602,7 @@ export function generateAuditPdfReport(params: {
   const { appTitle, session, auditorName, templateItems } = params;
   const pdf = new jsPDF({ unit: "mm", format: "a4" });
   const auditedFileNames = session.auditedFileNames?.map((n) => n.trim()).filter(Boolean) ?? [];
+  const footerLabel = session.orderNumber ? `OR ${session.orderNumber}` : session.id;
 
   const groupedSections = Array.from(
     templateItems.reduce((acc, item) => {
@@ -465,21 +617,67 @@ export function generateAuditPdfReport(params: {
   // Página 1: portada + resumen completo
   drawCoverPage(pdf, { appTitle, session, auditorName, auditedFileNames, groupedSections, templateItems });
 
+  // Resumen de desvíos detectados en esta auditoría
+  const failedItems = (session.items || []).filter((item) => item.status === "fail");
+  if (failedItems.length > 0) {
+    pdf.addPage();
+    drawSectionHeader(pdf, `Desvíos detectados (${failedItems.length})`, session.totalScore, 14);
+    autoTable(pdf, {
+      startY: 28,
+      theme: "grid",
+      head: [["#", "Punto con desvío", "Observación", "Evidencia"]],
+      headStyles: { fillColor: COLOR_FAIL, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 8.5 },
+      styles: { fontSize: 8.5, cellPadding: 2.8, textColor: COLOR_TEXT_DARK, overflow: "linebreak" },
+      body: failedItems.map((item, idx) => [
+        String(idx + 1),
+        item.question,
+        item.comment?.trim() || (item.photoUrl ? "Evidencia fotográfica adjunta" : "Sin observación"),
+        item.photoUrl ? "Ver foto" : "-",
+      ]),
+      columnStyles: {
+        0: { cellWidth: 10, halign: "center", fontStyle: "bold" },
+        1: { cellWidth: 82 },
+        2: { cellWidth: 66 },
+        3: { cellWidth: 24, halign: "center", textColor: COLOR_MID_BLUE, fontStyle: "bold" },
+      },
+      didDrawCell: (data) => {
+        if (data.section !== "body" || data.column.index !== 3) return;
+        const photoUrl = failedItems[data.row.index]?.photoUrl;
+        if (photoUrl) {
+          pdf.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, { url: photoUrl });
+        }
+      },
+      didDrawPage: () => drawPageFooter(pdf, footerLabel),
+    });
+    drawPageFooter(pdf, footerLabel);
+  }
+
   // Páginas siguientes: una por sección
   groupedSections.forEach(([sectionName, items], index) => {
     drawSectionDetailPage(pdf, sectionName, items, session, index === 0);
   });
 
+  // Anexo con fotos embebidas
+  const photoEntries: PhotoEvidenceEntry[] = (session.items || [])
+    .filter((item) => Boolean(item.photoUrl?.trim()))
+    .map((item) => ({
+      title: item.question,
+      subtitle: `${getStatusLabel(item.status)}${session.orderNumber ? ` · OR ${session.orderNumber}` : ""}`,
+      note: item.comment?.trim() || "",
+      photoUrl: item.photoUrl!.trim(),
+    }));
+  await drawPhotoEvidenceSection(pdf, photoEntries, footerLabel);
+
   const fileName =
     sanitizeFileName(
-      `reporte-${session.location}-${session.role || "auditoria"}-${session.date}`
+      `reporte-${session.location}-${session.role || "auditoria"}-${session.orderNumber || session.date}`
     ) || "reporte-auditoria";
   pdf.save(`${fileName}.pdf`);
 }
 
 // Export para reporte de campaña de Órdenes
 
-export function generateOrdersCampaignPdf(params: {
+export async function generateOrdersCampaignPdf(params: {
   appTitle: string;
   audits: AuditSession[];
   auditorName: string;
@@ -766,6 +964,18 @@ export function generateOrdersCampaignPdf(params: {
     pdf.text("Campaña sin desvíos registrados", pageWidth / 2, 49, { align: "center" });
     drawPageFooter(pdf, campaignFooterLabel);
   }
+
+  const campaignPhotoEntries: PhotoEvidenceEntry[] = audits.flatMap((audit) =>
+    (audit.items || [])
+      .filter((item) => Boolean(item.photoUrl?.trim()))
+      .map((item) => ({
+        title: `OR ${audit.orderNumber || "S/N"} · ${item.question}`,
+        subtitle: `${audit.staffName || audit.participants?.asesorServicio || "Sin asignar"} · ${getStatusLabel(item.status)}`,
+        note: item.comment?.trim() || "",
+        photoUrl: item.photoUrl!.trim(),
+      }))
+  );
+  await drawPhotoEvidenceSection(pdf, campaignPhotoEntries, campaignFooterLabel);
 
   const fileName = sanitizeFileName(`campana-ordenes-${first.location}-${first.date}`) || "campana-ordenes";
   pdf.save(`${fileName}.pdf`);
