@@ -121,6 +121,7 @@ function AuditApp() {
   const [sheetCsvUrl, setSheetCsvUrl] = useState<string>(localStorage.getItem("sheetCsvUrl") || envSheetCsvUrl);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isSendingToSheet, setIsSendingToSheet] = useState(false);
+  const [isReservingOrder, setIsReservingOrder] = useState(false);
   const [lastIntegrationSavedAt, setLastIntegrationSavedAt] = useState<string | null>(storedIntegrationMeta?.timestamp ?? null);
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(storedSyncMeta?.timestamp ?? null);
   const [lastSyncMessage, setLastSyncMessage] = useState<string>(storedSyncMeta?.message || "Todavía no se ejecutó ninguna sincronización manual.");
@@ -954,7 +955,7 @@ function AuditApp() {
       console.error("Error reassigning advisor:", err);
       alert("Error al actualizar el asesor.");
     }
-  }, [hasWebhookUrl, webhookUrl, selectedAuditItems, user?.email, prependExternalAudit, refreshExternalHistory, upsertLocalAuditHistory]);
+  }, [activeAuditors, hasWebhookUrl, webhookUrl, selectedAuditItems, user?.email, prependExternalAudit, refreshExternalHistory, upsertLocalAuditHistory]);
 
   const advisorGoal = session.sampleTarget || 30;
   
@@ -2133,6 +2134,10 @@ function AuditApp() {
         onCloseMobileNav={() => setIsMobileNavOpen(false)}
         onBack={() => {
           if (view === "audit" && selectedRole) {
+            if (isOrdersAudit && isAuditConfigured) {
+              setIsAuditConfigured(false);
+              return;
+            }
             if (selectedRole === "General") setAuditScope(null);
             clearSelectedRole();
             return;
@@ -2146,7 +2151,7 @@ function AuditApp() {
         onStartAudit={handleStartNewAudit}
         backLabel={view === "audit"
           ? selectedRole
-            ? "Volver a Áreas"
+            ? (isOrdersAudit && isAuditConfigured ? "Campaña OR" : "Volver a Áreas")
             : auditScope !== null
               ? "Cambiar tipo"
               : "Volver a configuración"
@@ -2616,11 +2621,15 @@ function AuditApp() {
                   clientIdentifier={session.clientIdentifier}
                   onClientIdentifierChange={(value) => setSession((prev) => ({ ...prev, clientIdentifier: value }))}
                   onContinue={async () => {
+                    if (isReservingOrder) return;
+                    const stableAuditId = session.id || createClientId();
+                    const stableSampleId = isOrdersAudit ? (session.sampleId || stableAuditId) : session.sampleId;
                     if (isOrdersAudit && hasWebhookUrl) {
+                      setIsReservingOrder(true);
                       try {
                         await reserveOrderInWebhook(webhookUrl, {
-                          auditId: session.id || createClientId(),
-                          sampleId: session.sampleId || session.id,
+                          auditId: stableAuditId,
+                          sampleId: stableSampleId,
                           auditBatchName: session.auditBatchName || auditBatchDisplayName,
                           location: session.location || "Sin ubicación",
                           orderNumber: session.orderNumber || "",
@@ -2629,11 +2638,15 @@ function AuditApp() {
                       } catch (error) {
                         alert(error instanceof Error ? error.message : "No se pudo reservar la OR.");
                         void refreshExternalHistory();
+                        setIsReservingOrder(false);
                         return;
                       }
+                      setIsReservingOrder(false);
                     }
                     setSession(prev => ({
                       ...prev,
+                      id: stableAuditId,
+                      sampleId: stableSampleId,
                       staffName: selectedStaff,
                       participants: isOrdersAudit ? {
                         ...prev.participants,

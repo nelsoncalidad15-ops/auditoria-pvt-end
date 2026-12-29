@@ -47,11 +47,15 @@ export function EditSessionMetadataModal({
   }, [isOpen, session]);
 
   const advisorOptions = useMemo(() => {
-    const fromOptions = participantOptions?.asesorServicio || [];
-    const fromConstants = OR_PARTICIPANTS.asesorServicio || [];
-    const combined = Array.from(new Set([...fromOptions, ...fromConstants, "Tatiana", currentAdvisor])).filter(Boolean);
-    return combined;
-  }, [currentAdvisor, participantOptions?.asesorServicio]);
+    const fromCampaign = session.selectedStaffNames?.length ? session.selectedStaffNames : [];
+    const fromOptions = participantOptions?.asesorServicio?.length ? participantOptions.asesorServicio : [];
+    const base = fromCampaign.length > 0
+      ? fromCampaign
+      : fromOptions.length > 0
+        ? fromOptions
+        : Array.from(OR_PARTICIPANTS.asesorServicio);
+    return Array.from(new Set([...base, currentAdvisor])).filter(Boolean);
+  }, [currentAdvisor, participantOptions?.asesorServicio, session.selectedStaffNames]);
 
   const getOptions = (field: keyof OrAuditParticipants) => {
     const list = participantOptions?.[field]?.length ? participantOptions[field] : OR_PARTICIPANTS[field];
@@ -175,8 +179,10 @@ export function EditSessionMetadataModal({
                 </label>
                 <input
                   type="text"
+                  inputMode={isOrdersAudit ? "numeric" : "text"}
+                  maxLength={isOrdersAudit ? 10 : undefined}
                   value={orderNumber}
-                  onChange={(e) => setOrderNumber(e.target.value)}
+                  onChange={(e) => setOrderNumber(isOrdersAudit ? e.target.value.replace(/\D/g, "") : e.target.value)}
                   placeholder="Ej: 263770"
                   className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-xs font-bold text-slate-900 outline-none focus:border-indigo-500 focus:bg-white dark:border-white/10 dark:bg-slate-800 dark:text-white"
                 />
