@@ -272,7 +272,7 @@ export const OR_CHECKLIST_ITEMS: AuditTemplateItem[] = [
     block: "Taller",
     sector: "taller",
     responsibleRoles: ["tecnico"],
-    allowsNa: false,
+    allowsNa: true,
     weight: 1,
     order: 15,
     priority: "high",
