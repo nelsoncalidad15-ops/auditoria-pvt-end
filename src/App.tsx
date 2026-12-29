@@ -59,7 +59,6 @@ const DashboardView = React.lazy(() => import("./components/views/DashboardView"
 const HistoryView = React.lazy(() => import("./components/history/HistoryView").then((module) => ({ default: module.HistoryView })));
 const StructurePanel = React.lazy(() => import("./components/reports/StructurePanel").then((module) => ({ default: module.StructurePanel })));
 const IntegrationsView = React.lazy(() => import("./components/views/IntegrationsView").then((module) => ({ default: module.IntegrationsView })));
-const ContinueAuditsView = React.lazy(() => import("./components/views/ContinueAuditsView").then((module) => ({ default: module.ContinueAuditsView })));
 const SetupView = React.lazy(() => import("./components/views/SetupView").then((module) => ({ default: module.SetupView })));
 const FullReportView = React.lazy(() => import("./components/reports/FullReportView").then((module) => ({ default: module.FullReportView })));
 const StockControlView = React.lazy(() => import("./components/views/StockControlView").then((module) => ({ default: module.StockControlView })));
@@ -2879,27 +2878,6 @@ function AuditApp() {
               </Suspense>
             </motion.div>
           )}
-
-          {view === "continuar" && (
-            <motion.div
-              key="continuar-refactor"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              className="space-y-6 pt-4"
-            >
-              <Suspense fallback={<div className="rounded-[1.8rem] border border-slate-200 bg-white p-6 text-sm font-bold text-slate-500">Cargando auditorias pendientes...</div>}>
-                <ContinueAuditsView
-                  audits={allIncompleteAudits}
-                  auditors={activeAuditors}
-                  onResume={handleResumeIncompleteAudit}
-                  onDelete={handleRequestDeleteIncompleteAudit}
-                />
-              </Suspense>
-            </motion.div>
-          )}
-
-
 
           {view === "history" && (
             <motion.div 

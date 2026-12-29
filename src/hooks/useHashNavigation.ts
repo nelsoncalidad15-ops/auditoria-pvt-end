@@ -150,7 +150,7 @@ export function useHashNavigation({
     }
 
     if (section === "continuar" || section === "continue") {
-      applyViewFromHash("continuar");
+      applyViewFromHash("history");
       return;
     }
 
