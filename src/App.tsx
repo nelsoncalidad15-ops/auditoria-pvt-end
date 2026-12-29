@@ -2694,6 +2694,14 @@ function AuditApp() {
                   ]}
                   onViewOrderAudit={setSelectedAudit}
                   onEditOrderAudit={handleEditAudit}
+                  onDeleteOrderAudit={canRunAudits ? (audit) => setDeleteConfirmModal({
+                    show: true,
+                    auditId: audit.id,
+                    auditName: audit.orderNumber
+                      ? `OR ${audit.orderNumber}${audit.staffName ? ` · ${audit.staffName}` : ""}`
+                      : (audit.staffName || audit.role || "Auditoría"),
+                    auditSource: audit.source,
+                  }) : undefined}
                   onReassignOrderAdvisor={handleQuickReassignAdvisor}
                   onPrintOrderAudit={(audit) => generateAuditPdfReport({
                     appTitle,

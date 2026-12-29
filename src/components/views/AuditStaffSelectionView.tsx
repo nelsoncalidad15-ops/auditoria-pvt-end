@@ -53,6 +53,7 @@ interface AuditStaffSelectionViewProps {
   technicianAudits?: AuditSession[];
   onViewOrderAudit?: (audit: AuditSession) => void;
   onEditOrderAudit?: (audit: AuditSession) => void;
+  onDeleteOrderAudit?: (audit: AuditSession) => void;
   onPrintOrderAudit?: (audit: AuditSession) => void;
   onReassignOrderAdvisor?: (audit: AuditSession, newAdvisor: string) => void;
   onSaveOrdersCampaign?: () => void;
@@ -87,6 +88,7 @@ export function AuditStaffSelectionView({
   technicianAudits = [],
   onViewOrderAudit,
   onEditOrderAudit,
+  onDeleteOrderAudit,
   onPrintOrderAudit,
   onReassignOrderAdvisor,
   onSaveOrdersCampaign,
@@ -197,6 +199,7 @@ export function AuditStaffSelectionView({
         technicianAudits={technicianAudits}
         onViewAudit={onViewOrderAudit}
         onEditAudit={onEditOrderAudit}
+        onDeleteAudit={onDeleteOrderAudit}
         onPrintAudit={onPrintOrderAudit}
       />
     );
@@ -222,6 +225,7 @@ export function AuditStaffSelectionView({
         orderAudits={orderAudits}
         onViewOrderAudit={onViewOrderAudit}
         onEditOrderAudit={onEditOrderAudit}
+        onDeleteOrderAudit={onDeleteOrderAudit}
         onPrintOrderAudit={onPrintOrderAudit}
         onReassignOrderAdvisor={onReassignOrderAdvisor}
         onSaveOrdersCampaign={onSaveOrdersCampaign}

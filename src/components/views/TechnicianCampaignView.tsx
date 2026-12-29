@@ -7,6 +7,7 @@ import {
   PauseCircle,
   Pencil,
   Printer,
+  Trash2,
   Wrench,
 } from "lucide-react";
 import { AuditSession } from "../../types";
@@ -25,6 +26,7 @@ export interface TechnicianCampaignViewProps {
   technicianAudits: AuditSession[];
   onViewAudit?: (audit: AuditSession) => void;
   onEditAudit?: (audit: AuditSession) => void;
+  onDeleteAudit?: (audit: AuditSession) => void;
   onPrintAudit?: (audit: AuditSession) => void;
 }
 
@@ -39,6 +41,7 @@ export function TechnicianCampaignView({
   technicianAudits,
   onViewAudit,
   onEditAudit,
+  onDeleteAudit,
   onPrintAudit,
 }: TechnicianCampaignViewProps) {
   const [showManualInput, setShowManualInput] = useState(false);
@@ -363,6 +366,16 @@ export function TechnicianCampaignView({
                       >
                         <Printer className="h-3.5 w-3.5" />
                       </button>
+                      {onDeleteAudit && (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteAudit(audit)}
+                          title="Eliminar evaluación"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 );

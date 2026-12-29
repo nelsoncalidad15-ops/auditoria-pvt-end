@@ -12,6 +12,7 @@ import {
   Plus,
   Printer,
   SlidersHorizontal,
+  Trash2,
   UserCheck,
   X,
 } from "lucide-react";
@@ -38,6 +39,7 @@ export interface OrdersCampaignViewProps {
   orderAudits?: AuditSession[];
   onViewOrderAudit?: (audit: AuditSession) => void;
   onEditOrderAudit?: (audit: AuditSession) => void;
+  onDeleteOrderAudit?: (audit: AuditSession) => void;
   onPrintOrderAudit?: (audit: AuditSession) => void;
   onReassignOrderAdvisor?: (audit: AuditSession, newAdvisor: string) => void;
   onSaveOrdersCampaign?: () => void;
@@ -63,6 +65,7 @@ export function OrdersCampaignView({
   orderAudits = [],
   onViewOrderAudit,
   onEditOrderAudit,
+  onDeleteOrderAudit,
   onPrintOrderAudit,
   onReassignOrderAdvisor,
   onSaveOrdersCampaign,
@@ -805,6 +808,16 @@ export function OrdersCampaignView({
                               >
                                 <Printer className="h-3.5 w-3.5" />
                               </button>
+                              {onDeleteOrderAudit && (
+                                <button
+                                  type="button"
+                                  onClick={() => onDeleteOrderAudit(audit)}
+                                  title="Eliminar OR"
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
                             </div>
                           </div>
                         );

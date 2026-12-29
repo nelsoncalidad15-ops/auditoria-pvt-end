@@ -300,13 +300,23 @@ export const HistoryView = memo(function HistoryView({
                                   Ver
                                 </button>
                                 {canManageRecords && (
-                                  <button
-                                    type="button"
-                                    onClick={() => onEditAudit(child)}
-                                    className="px-1 font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400"
-                                  >
-                                    Editar
-                                  </button>
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => onEditAudit(child)}
+                                      className="px-1 font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400"
+                                    >
+                                      Editar
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => onDeleteAudit(child)}
+                                      title={`Eliminar OR ${child.orderNumber || ""}`}
+                                      className="px-1 font-semibold text-rose-500 hover:text-rose-700"
+                                    >
+                                      Eliminar
+                                    </button>
+                                  </>
                                 )}
                               </div>
                             ))}
