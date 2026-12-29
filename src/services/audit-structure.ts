@@ -166,9 +166,9 @@ function shouldUpgradeOrdersCategory(category: any) {
     return false;
   }
 
-  // If it already has exactly 27 items and contains the new official items, keep it
+  // If it already has at least the 27 official items (including any user-added questions), keep it
   const itemTexts = category.items.map((item: any) => String(item?.text || ""));
-  const hasOfficial27 = category.items.length === 27
+  const hasOfficial27 = category.items.length >= 27
     && itemTexts.some((text: string) => text.includes("Concesionario Vendedor"))
     && itemTexts.some((text: string) => text.includes("Enumera los Trabajos"))
     && itemTexts.some((text: string) => text.includes("27. Lavador — Checklist"));
