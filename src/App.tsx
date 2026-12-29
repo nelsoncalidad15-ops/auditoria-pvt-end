@@ -1085,8 +1085,11 @@ function AuditApp() {
   const updatedSidebarItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     ...(canRunAudits ? [{ id: "setup", label: "Nueva Auditoría", icon: Plus }] : []),
-    ...(allIncompleteAudits.length > 0 ? [{ id: "continuar", label: "Auditorías pendientes", icon: Activity }] : []),
-    { id: "history", label: "Registro y seguimiento", icon: History },
+    {
+      id: "history",
+      label: allIncompleteAudits.length > 0 ? `Historial (${allIncompleteAudits.length})` : "Historial",
+      icon: History,
+    },
     ...(canAccessStructure ? [{ id: "structure", label: "Estructura", icon: Settings }] : []),
   ];
 
@@ -2908,6 +2911,7 @@ function AuditApp() {
             >
               <Suspense fallback={<div className="rounded-[1.8rem] border border-slate-200 bg-white p-6 text-sm font-bold text-slate-500">Cargando historial...</div>}>
                 <HistoryView
+                  auditors={activeAuditors}
                   historyPanel={historyPanel}
                   setHistoryPanel={setHistoryPanel}
                   filteredHistory={filteredHistory}

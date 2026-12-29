@@ -1,9 +1,11 @@
 import { memo, useMemo, useState } from "react";
 import { CheckCircle2, ChevronRight, Clock3, Download, Pencil, Play, Search, Trash2 } from "lucide-react";
+import { resolveAuditorName } from "../../constants";
 import { cn } from "../../lib/utils";
-import { AuditSession, HistoryPanel, IncompleteAuditListItem } from "../../types";
+import { Auditor, AuditSession, HistoryPanel, IncompleteAuditListItem } from "../../types";
 
 interface HistoryViewProps {
+  auditors?: Auditor[];
   historyPanel: HistoryPanel;
   setHistoryPanel: (panel: HistoryPanel) => void;
   filteredHistory: AuditSession[];
@@ -47,17 +49,23 @@ function getAuditType(audit: AuditSession) {
 }
 
 function getPendingProgress(audit: IncompleteAuditListItem) {
-  if (audit.role === "Ordenes" && audit._source === "history") {
-    const completed = new Set(audit.childAudits?.map((child) => child.orderNumber?.trim()).filter(Boolean)).size;
+  const isOrders =
+    audit.role === "Ordenes" ||
+    Boolean(audit.childAudits?.some((child) => child.entityType === "or" || child.role === "Ordenes"));
+
+  if (isOrders && audit._source === "history") {
+    const completed = new Set(audit.childAudits?.map((child) => child.orderNumber?.trim() || child.id).filter(Boolean)).size;
     const total = audit.sampleTarget || 30;
-    return { total, completed, percent: Math.min(100, Math.round(completed / total * 100)) };
+    return { total, completed, unit: "OR", percent: Math.min(100, Math.round((completed / total) * 100)) };
   }
   const total = audit._source === "history" && audit.expectedChildCount ? audit.expectedChildCount : audit.items?.length || 0;
   const completed = audit._source === "history" ? audit.childAudits?.length || 0 : audit.items?.filter((item) => item.status).length || 0;
-  return { total, completed, percent: total > 0 ? Math.round((completed / total) * 100) : 0 };
+  const unit = audit._source === "history" ? "áreas" : "ítems";
+  return { total, completed, unit, percent: total > 0 ? Math.min(100, Math.round((completed / total) * 100)) : 0 };
 }
 
 export const HistoryView = memo(function HistoryView({
+  auditors,
   filteredHistory,
   searchTerm,
   setSearchTerm,
@@ -117,7 +125,7 @@ export const HistoryView = memo(function HistoryView({
           {pendingAudits.length > 0 ? <div className="divide-y divide-slate-100">{pendingAudits.map((audit) => {
             const progress = getPendingProgress(audit);
             const area = audit.role || audit.items?.[0]?.category || "General";
-            return <article key={audit.id} className="grid gap-3 px-4 py-4 hover:bg-slate-50 sm:grid-cols-[minmax(0,1fr)_180px_auto] sm:items-center"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate text-sm font-black text-slate-900">{audit.auditBatchName || "Auditoría sin nombre"}</p><span className="rounded-md bg-amber-50 px-2 py-1 text-[9px] font-black uppercase tracking-wider text-amber-700">Pendiente</span></div><p className="mt-1 text-xs font-medium text-slate-500">{area} · {audit.location || "Sin sucursal"} · {audit.date}</p></div><div><div className="mb-1 flex justify-between text-[10px] font-bold text-slate-500"><span>Progreso</span><span>{progress.percent}%</span></div><div className="h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-blue-600" style={{ width: `${progress.percent}%` }} /></div></div><div className="flex justify-end gap-2"><button type="button" onClick={() => onResumePending?.(audit)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-slate-950 px-4 text-[10px] font-black uppercase tracking-wider text-white"><Play className="h-4 w-4" />Continuar</button>{canManageRecords && <button type="button" title="Eliminar borrador" onClick={() => onDeletePending?.(audit)} className="flex h-10 w-10 items-center justify-center rounded-xl text-rose-500 hover:bg-rose-50"><Trash2 className="h-4 w-4" /></button>}</div></article>;
+            return <article key={audit.id} className="grid gap-3 px-4 py-3.5 hover:bg-slate-50 dark:hover:bg-white/[0.02] sm:grid-cols-[minmax(0,1fr)_180px_auto] sm:items-center"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate text-sm font-black text-slate-900 dark:text-white">{audit.auditBatchName || "Auditoría sin nombre"}</p><span className={cn("rounded-md px-2 py-0.5 text-[10px] font-bold", audit._source === "history" ? "bg-blue-50 text-blue-700" : "bg-amber-50 text-amber-700")}>{audit._source === "history" ? "En Sheets" : "Borrador"}</span></div><p className="mt-1 text-xs font-medium text-slate-500">{area} · {audit.location || "Sin sucursal"} · {resolveAuditorName(audit.auditorId, auditors, "Sin asignar")} · {audit.date}</p></div><div><div className="mb-1 flex justify-between text-[11px] font-bold text-slate-500"><span>{progress.completed} / {progress.total} {progress.unit}</span><span>{progress.percent}%</span></div><div className="h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-blue-600" style={{ width: `${progress.percent}%` }} /></div></div><div className="flex justify-end gap-1.5"><button type="button" onClick={() => onResumePending?.(audit)} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-950 px-3.5 text-[11px] font-bold text-white transition hover:bg-blue-700"><Play className="h-3.5 w-3.5" />Retomar</button>{canManageRecords && <button type="button" title="Eliminar" onClick={() => onDeletePending?.(audit)} className="flex h-9 w-9 items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50"><Trash2 className="h-4 w-4" /></button>}</div></article>;
           })}</div> : <div className="p-12 text-center"><CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500" /><p className="mt-3 text-sm font-black text-slate-700">No hay auditorías pendientes</p><p className="mt-1 text-xs text-slate-500">Todo el trabajo iniciado está finalizado.</p></div>}
         </section>
       )}
