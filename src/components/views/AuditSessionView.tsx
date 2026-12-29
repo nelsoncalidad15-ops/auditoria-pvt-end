@@ -212,7 +212,7 @@ export function AuditSessionView({
   return (
     <div className="audit-session-view">
       {/* Mobile Top Progress Bar */}
-      <div className="fixed top-[72px] left-0 right-0 z-50 lg:hidden">
+      <div className="fixed top-[50px] left-0 right-0 z-40 lg:hidden">
         <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800">
           <motion.div 
             className="h-full bg-blue-600 shadow-[0_0_10px_rgba(37,99,235,0.5)]"
@@ -1078,17 +1078,62 @@ export function AuditSessionView({
         </div>
       )}
 
-      {/* Mobile Summary Bubble (Floating Score) */}
+      {/* Mobile Bottom Action Bar (when not in Quick Audit Mode) */}
       {!isQuickAuditMode && (
-        <div className="fixed bottom-6 right-6 z-40 lg:hidden">
-          <motion.div
-            initial={{ scale: 0, rotate: -20 }}
-            animate={{ scale: 1, rotate: 0 }}
-            className="h-16 w-16 rounded-full bg-slate-900 border border-white/20 shadow-2xl flex flex-col items-center justify-center text-white backdrop-blur-xl ring-4 ring-blue-600/20"
-          >
-            <span className="text-[8px] font-black uppercase opacity-60">Score</span>
-            <span className="text-base font-black">{currentCompliance}%</span>
-          </motion.div>
+        <div
+          className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 px-3 py-2.5 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-slate-900/95"
+          style={{ paddingBottom: "max(0.625rem, env(safe-area-inset-bottom))" }}
+        >
+          <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
+            <div className="flex items-center gap-2 shrink-0">
+              <span
+                className={cn(
+                  "rounded-lg px-2 py-1 text-xs font-black tabular-nums",
+                  currentCompliance >= 90
+                    ? "bg-emerald-50 text-emerald-700"
+                    : currentCompliance >= 70
+                      ? "bg-amber-50 text-amber-700"
+                      : "bg-rose-50 text-rose-700"
+                )}
+              >
+                {currentCompliance}%
+              </span>
+              <span className="text-[11px] font-bold text-slate-500 tabular-nums">
+                {answeredItemsCount}/{totalItemsCount}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              {(isOrdersAudit || isServiceAdvisorAudit || isTechnicianAudit) && (
+                <button
+                  type="button"
+                  onClick={() => handleAuditSubmit("continue")}
+                  disabled={isSubmitDisabled}
+                  className={cn(
+                    "h-9 rounded-lg border px-2.5 text-[11px] font-bold transition",
+                    !isSubmitDisabled
+                      ? "border-blue-200 bg-blue-50 text-blue-700 active:scale-95"
+                      : "border-slate-200 bg-slate-50 text-slate-300 cursor-not-allowed"
+                  )}
+                >
+                  {isOrdersAudit ? "Próx. OR" : "Siguiente"}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => handleAuditSubmit("finish")}
+                disabled={isSubmitDisabled}
+                className={cn(
+                  "h-9 rounded-lg px-3.5 text-[11px] font-bold transition",
+                  !isSubmitDisabled
+                    ? "bg-slate-950 text-white active:scale-95"
+                    : "bg-slate-100 text-slate-400 cursor-not-allowed"
+                )}
+              >
+                {isSendingToSheet ? "Guardando..." : "Guardar"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

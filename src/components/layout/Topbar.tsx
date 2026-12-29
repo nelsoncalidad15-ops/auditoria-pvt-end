@@ -77,7 +77,7 @@ function TopbarBase({
     <header className={cn("sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-[#e2e9f0] transition-all duration-300", isAuditView ? "py-1.5" : "py-2.5")}>
       <div
         className={cn(
-          "mx-auto flex items-center justify-between gap-3 px-4 md:px-6",
+          "mx-auto flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 md:px-6",
           view === "dashboard" ? "max-w-7xl" : view === "setup" ? "max-w-5xl" : view === "audit" ? "max-w-6xl" : view === "home" ? "max-w-7xl" : "max-w-7xl",
         )}
       >
@@ -85,7 +85,7 @@ function TopbarBase({
           {showBackButton && onBack && (
             <button
               onClick={onBack}
-              className="h-9 px-3 flex items-center gap-2 rounded-lg border border-slate-200 bg-white text-slate-600 font-bold text-[10px] uppercase tracking-wider hover:border-[#90b2cc] hover:text-[#001e50] transition-colors"
+              className="h-9 px-2.5 sm:px-3 shrink-0 flex items-center gap-1.5 sm:gap-2 rounded-lg border border-slate-200 bg-white text-slate-600 font-bold text-[10px] uppercase tracking-wider hover:border-[#90b2cc] hover:text-[#001e50] transition-colors"
             >
               <ArrowLeft className="h-4 w-4" />
               <span className="hidden sm:inline">{backLabel || (isAuditView ? "Áreas" : "Volver")}</span>
@@ -94,13 +94,13 @@ function TopbarBase({
           {showMenuButton && (
             <button
               onClick={onOpenMenu}
-              className="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 lg:hidden"
+              className="h-9 w-9 shrink-0 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
           )}
           
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <div className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#001e50] text-[#001e50] text-[9px] font-black italic">VW</div>
             <div className="min-w-0">
               <h2 className="text-xs font-bold text-[#001e50] truncate tracking-tight">{appTitle}</h2>
@@ -109,7 +109,7 @@ function TopbarBase({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <div 
             title={syncStatusDetail ? `${syncStatusLabel} • ${syncStatusDetail}` : syncStatusLabel}
             className="flex items-center gap-1.5 rounded-full border border-slate-200/70 bg-slate-50/80 px-2 py-1 transition-all cursor-default dark:border-slate-800 dark:bg-slate-900/80"

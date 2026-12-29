@@ -21,6 +21,7 @@
 	--shadow-md: 0 8px 24px rgba(0,30,80,.07);
 	--shadow-lg: 0 16px 38px rgba(0,30,80,.10);
 }
+html, body { max-width: 100%; overflow-x: clip; }
 body { background: #f4f7fa; }
 .premium-card { border-radius: 14px; box-shadow: 0 7px 22px rgba(0,30,80,.06); }
 .premium-card:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(0,30,80,.09); }

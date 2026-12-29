@@ -39,11 +39,12 @@ interface AppShellProps {
 }
 
 function getMainClassName(view: AppView) {
-  if (view === "dashboard" || view === "command-center" || view === "home") return "max-w-7xl mx-auto w-full";
-  if (view === "setup") return "max-w-5xl mx-auto w-full pb-32";
+  if (view === "dashboard" || view === "command-center" || view === "home") return "max-w-7xl mx-auto w-full pb-24 lg:pb-8";
+  if (view === "setup") return "max-w-5xl mx-auto w-full pb-24 lg:pb-12";
   if (view === "audit") return "max-w-7xl mx-auto w-full pb-28 pt-2 md:pt-4";
-  if (view === "structure" || view === "integrations" || view === "stock-control") return "max-w-[1440px] mx-auto w-full pb-12";
-  if (view === "continuar") return "max-w-6xl mx-auto w-full pb-28";
+  if (view === "structure" || view === "integrations" || view === "stock-control") return "max-w-[1440px] mx-auto w-full pb-24 lg:pb-12";
+  if (view === "continuar") return "max-w-6xl mx-auto w-full pb-24 lg:pb-12";
+  if (view === "history") return "max-w-6xl mx-auto w-full pb-24 lg:pb-12";
   return "max-w-md mx-auto w-full lg:max-w-4xl lg:mx-0";
 }
 
@@ -90,7 +91,7 @@ export function AppShell({
         onExitToStart={onExitToStart}
       />
 
-      <div ref={contentContainerRef} className={cn("flex-1 flex flex-col min-h-[100dvh] relative", showSidebar && "lg:pl-[236px]")}>
+      <div ref={contentContainerRef} className={cn("flex-1 min-w-0 w-full flex flex-col min-h-[100dvh] relative", showSidebar && "lg:pl-[236px]")}>
         <Topbar
           appTitle={appTitle}
           view={view}
@@ -110,7 +111,7 @@ export function AppShell({
           onLogin={() => {}}
         />
 
-        <main className={cn("audit-app-main px-4 pb-4 md:px-6 md:pb-6 flex-1 transition-all duration-300 relative z-10", getMainClassName(view))}>
+        <main className={cn("audit-app-main px-3 pb-4 sm:px-4 md:px-6 md:pb-6 flex-1 min-w-0 transition-all duration-300 relative z-10", getMainClassName(view))}>
           <AnimatePresence mode="wait">
             <motion.div
               key={view}
@@ -127,7 +128,7 @@ export function AppShell({
         {/* Mobile Bottom Navigation */}
         <nav
           className={cn(
-            "fixed bottom-0 left-0 right-0 bg-[#0b1120]/80 backdrop-blur-2xl border-t border-white/5 px-8 py-4 flex items-center justify-around z-[80] lg:hidden safe-area-bottom shadow-[0_-10px_40px_rgba(0,0,0,0.4)]",
+            "fixed bottom-0 left-0 right-0 bg-[#0b1120]/90 backdrop-blur-xl border-t border-white/10 px-6 py-2.5 flex items-center justify-around z-[80] lg:hidden safe-area-bottom shadow-[0_-8px_30px_rgba(0,0,0,0.3)]",
             view === "audit" ? "hidden" : "flex"
           )}
         >
@@ -142,9 +143,9 @@ export function AppShell({
           <button
             onClick={onStartAudit}
             disabled={!canRunAudits}
-            className="flex flex-col items-center -mt-12"
+            className="flex flex-col items-center -mt-7"
           >
-            <div className="bg-gradient-to-br from-blue-500 to-indigo-600 text-white p-4.5 rounded-2xl shadow-2xl shadow-blue-500/40 active:scale-90 transition-transform border border-white/10">
+            <div className="bg-gradient-to-br from-blue-500 to-indigo-600 text-white p-3.5 rounded-2xl shadow-xl shadow-blue-500/40 active:scale-90 transition-transform border border-white/15">
               <Plus className="w-7 h-7" />
             </div>
           </button>

@@ -329,7 +329,7 @@ function AuditItemRowBase({
                   }}
                   className={cn(
                     "flex flex-col items-center justify-center gap-1 border-2 transition-all active:scale-95 relative overflow-hidden",
-                    compact ? "h-9 px-3 min-w-[3.75rem] rounded-lg !flex-row !border" : "h-20 w-24 md:h-16 md:w-20 rounded-[2rem]",
+                    compact ? "flex-1 md:flex-none h-10 md:h-9 px-3 min-w-[3.75rem] rounded-lg !flex-row !border" : "flex-1 md:flex-none h-16 md:h-16 md:w-20 rounded-2xl md:rounded-[2rem]",
                     item?.status === btn.id
                       ? `${btn.bg} border-transparent text-white shadow-lg`
                       : "bg-white dark:bg-slate-900 border-slate-100 dark:border-white/5 text-slate-500 hover:border-slate-200 dark:hover:border-white/10",

@@ -71,11 +71,11 @@ export const DashboardView = memo(({ history, onOpenHistory }: DashboardViewProp
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="grid grid-cols-2 gap-2 w-full md:w-auto sm:flex sm:items-center sm:gap-3">
           <select
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
-            className="h-11 px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-bold text-[11px] uppercase tracking-widest outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer shadow-sm"
+            className="h-10 sm:h-11 w-full sm:w-auto min-w-0 px-3 sm:px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-bold text-[11px] uppercase tracking-wider outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer shadow-sm"
           >
             <option value="Todos">Todos los meses</option>
             {MONTHS.map((m: string, idx: number) => (
@@ -86,7 +86,7 @@ export const DashboardView = memo(({ history, onOpenHistory }: DashboardViewProp
           <select
             value={selectedCity}
             onChange={(e) => setSelectedCity(e.target.value)}
-            className="h-11 px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-bold text-[11px] uppercase tracking-widest outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer shadow-sm"
+            className="h-10 sm:h-11 w-full sm:w-auto min-w-0 px-3 sm:px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-bold text-[11px] uppercase tracking-wider outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer shadow-sm"
           >
             {cities.map((city: string) => (
               <option key={city} value={city}>
