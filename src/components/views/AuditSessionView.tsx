@@ -197,6 +197,35 @@ export function AuditSessionView({
     ).length;
   }, [isOrdersAudit, visibleAuditItems, sessionItems]);
 
+  const markRemainingAsPass = () => {
+    setSession((prev) => {
+      const currentItems = [...(prev.items || [])];
+      visibleAuditItems.forEach((template) => {
+        if (template.calculationMode === "calculated") return;
+        const idx = currentItems.findIndex((item) => item.id === template.id || item.question === template.text);
+        if (idx >= 0) {
+          if (!currentItems[idx].status) {
+            currentItems[idx] = { ...currentItems[idx], status: "pass" };
+          }
+        } else {
+          currentItems.push({
+            id: template.id,
+            question: template.text,
+            category: selectedRole || "Ordenes",
+            status: "pass",
+            comment: "",
+            description: template.description ?? "",
+            responsibleRoles: template.responsibleRoles ?? [],
+            sector: template.sector,
+            weight: template.weight ?? 1,
+            allowsNa: template.allowsNa ?? true,
+          });
+        }
+      });
+      return { ...prev, items: currentItems };
+    });
+  };
+
   const filteredOrderItems = useMemo(() => {
     if (!isOrdersAudit || ordersFilter === "all") return visibleAuditItems;
     if (ordersFilter === "pending") {
@@ -488,26 +517,39 @@ export function AuditSessionView({
 
 
               {isOrdersAudit && (
-                <div className="mb-3 flex flex-wrap items-center gap-1.5">
-                  {[
-                    { id: "all" as const, label: `Todas (${visibleAuditItems.length})` },
-                    { id: "pending" as const, label: `Pendientes (${pendingFilterCount})` },
-                    { id: "fail" as const, label: `Desvíos (${failFilterCount})` },
-                  ].map((tab) => (
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {[
+                      { id: "all" as const, label: `Todas (${visibleAuditItems.length})` },
+                      { id: "pending" as const, label: `Pendientes (${pendingFilterCount})` },
+                      { id: "fail" as const, label: `Desvíos (${failFilterCount})` },
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setOrdersFilter(tab.id)}
+                        className={cn(
+                          "h-7 rounded-lg border px-2.5 text-[11px] font-bold transition",
+                          ordersFilter === tab.id
+                            ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900"
+                            : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300"
+                        )}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                  {pendingFilterCount > 0 && (
                     <button
-                      key={tab.id}
                       type="button"
-                      onClick={() => setOrdersFilter(tab.id)}
-                      className={cn(
-                        "h-7 rounded-lg border px-2.5 text-[11px] font-bold transition",
-                        ordersFilter === tab.id
-                          ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900"
-                          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-white/10 dark:bg-slate-800 dark:text-slate-300"
-                      )}
+                      onClick={markRemainingAsPass}
+                      className="inline-flex h-7 items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 text-[11px] font-bold text-emerald-700 transition hover:bg-emerald-100 active:scale-95 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                      title="Marca todas las preguntas sin responder como SI"
                     >
-                      {tab.label}
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span>Resto SI ({pendingFilterCount})</span>
                     </button>
-                  ))}
+                  )}
                 </div>
               )}
 

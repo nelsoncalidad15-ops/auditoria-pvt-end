@@ -480,6 +480,12 @@ export function OrdersCampaignView({
                     maxLength={10}
                     value={orderNumber || ""}
                     onChange={(e) => onOrderNumberChange?.(e.target.value.replace(/\D/g, ""))}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && canContinue) {
+                        e.preventDefault();
+                        onContinue();
+                      }
+                    }}
                     placeholder="Ej: 5442607"
                     autoComplete="off"
                     className={cn(

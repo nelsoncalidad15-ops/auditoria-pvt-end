@@ -1735,16 +1735,16 @@ function AuditApp() {
       entityType: isOrdersAudit ? "or" : "general",
       sampleId: isOrdersAudit ? (normalizedSession.sampleId || normalizedSession.id) : undefined,
     };
-    const shouldKeepOrdersAdvisor = completeSession.role === "Ordenes" && submitMode === "continue";
+    const shouldKeepOrdersAdvisor = completeSession.role === "Ordenes";
     const shouldKeepServiceAdvisor = completeSession.role === "Asesores de servicio" && submitMode === "continue";
     const shouldKeepTechnicianFlow = completeSession.role === "Técnicos" && submitMode === "continue";
     const nextOrdersParticipants = shouldKeepOrdersAdvisor
       ? {
           asesorServicio: completeSession.participants?.asesorServicio?.trim() || "",
           tecnico: "",
-          controller: "",
+          controller: completeSession.participants?.controller?.trim() || "",
           lavador: "",
-          repuestos: "",
+          repuestos: completeSession.participants?.repuestos?.trim() || "",
         }
       : {
           asesorServicio: "",
