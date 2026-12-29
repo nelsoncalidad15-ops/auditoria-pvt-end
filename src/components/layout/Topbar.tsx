@@ -3,6 +3,7 @@ import { ArrowLeft, Menu } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { AuditUserProfile } from "../../types";
 import { ThemeToggle } from "../common/ThemeToggle";
+import { InstallAppButton } from "../common/InstallAppButton";
 
 const USER_PROFILE_LABELS: Record<AuditUserProfile, string> = {
   auditor: "Auditor",
@@ -74,7 +75,7 @@ function TopbarBase({
         : "bg-slate-400";
 
   return (
-    <header className={cn("sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-[#e2e9f0] dark:border-slate-800 transition-all duration-300", isAuditView ? "py-1.5" : "py-2.5")}>
+    <header className={cn("sticky top-0 z-40 bg-white/[0.98] dark:bg-slate-900/[0.98] lg:backdrop-blur-md border-b border-[#e2e9f0] dark:border-slate-800 transition-colors", isAuditView ? "py-1.5" : "py-2.5")}>
       <div
         className={cn(
           "mx-auto flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 md:px-6",
@@ -121,12 +122,13 @@ function TopbarBase({
           </div>
 
           <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800/50">
-            <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
               {USER_PROFILE_LABELS[userProfile]}
             </span>
           </div>
 
+          <InstallAppButton />
           <ThemeToggle />
           
           {user && (

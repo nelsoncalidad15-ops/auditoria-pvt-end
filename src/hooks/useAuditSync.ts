@@ -238,10 +238,18 @@ export function useAuditSync({ isAuthReady, user, hasWebhookUrl, webhookUrl, has
       return;
     }
 
+    let lastAutoRefreshAt = Date.now();
+    const MIN_REFRESH_GAP_MS = 15000;
+
     const refreshSilently = () => {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") {
         return;
       }
+      const now = Date.now();
+      if (now - lastAutoRefreshAt < MIN_REFRESH_GAP_MS) {
+        return;
+      }
+      lastAutoRefreshAt = now;
 
       void refreshExternalHistory().catch((error) => {
         console.error("Automatic external history refresh failed:", error);
@@ -256,8 +264,8 @@ export function useAuditSync({ isAuthReady, user, hasWebhookUrl, webhookUrl, has
 
     window.addEventListener("focus", refreshSilently);
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    // Las campañas compartidas deben reflejar pronto las OR cerradas en otro equipo.
-    const intervalId = window.setInterval(refreshSilently, 15000);
+    // Intervalo de 90s para mantener sincronía sin recalentar el celular ni drenar batería.
+    const intervalId = window.setInterval(refreshSilently, 90000);
 
     return () => {
       window.removeEventListener("focus", refreshSilently);

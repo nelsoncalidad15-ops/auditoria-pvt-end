@@ -128,7 +128,7 @@ export function AppShell({
         {/* Mobile Bottom Navigation */}
         <nav
           className={cn(
-            "fixed bottom-0 left-0 right-0 bg-[#0b1120]/90 backdrop-blur-xl border-t border-white/10 px-6 py-2.5 flex items-center justify-around z-[80] lg:hidden safe-area-bottom shadow-[0_-8px_30px_rgba(0,0,0,0.3)]",
+            "fixed bottom-0 left-0 right-0 bg-[#0b1120]/[0.97] border-t border-white/10 px-6 py-2.5 flex items-center justify-around z-[80] lg:hidden safe-area-bottom shadow-[0_-6px_20px_rgba(0,0,0,0.25)]",
             view === "audit" ? "hidden" : "flex"
           )}
         >

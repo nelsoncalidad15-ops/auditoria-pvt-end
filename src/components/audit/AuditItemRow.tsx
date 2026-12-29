@@ -246,11 +246,8 @@ function AuditItemRowBase({
     );
   }
   return (
-    <motion.div
+    <div
       id={rowId}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05 }}
       onClick={onActivate}
       className={cn(
         "premium-card scroll-mt-32 transition-all duration-500",
@@ -502,7 +499,7 @@ function AuditItemRowBase({
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }
 

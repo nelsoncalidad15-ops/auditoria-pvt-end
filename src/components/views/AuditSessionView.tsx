@@ -1081,7 +1081,7 @@ export function AuditSessionView({
       {/* Mobile Bottom Action Bar (when not in Quick Audit Mode) */}
       {!isQuickAuditMode && (
         <div
-          className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 px-3 py-2.5 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-slate-900/95"
+          className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/[0.98] px-3 py-2.5 shadow-[0_-6px_18px_rgba(15,23,42,0.08)] lg:hidden dark:border-white/10 dark:bg-slate-900/[0.98]"
           style={{ paddingBottom: "max(0.625rem, env(safe-area-inset-bottom))" }}
         >
           <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
