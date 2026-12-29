@@ -210,19 +210,7 @@ export function AuditSessionView({
   }, [isOrdersAudit, ordersFilter, visibleAuditItems, sessionItems]);
 
   return (
-    <div className="audit-session-view">
-      {/* Mobile Top Progress Bar */}
-      <div className="fixed top-[50px] left-0 right-0 z-40 lg:hidden">
-        <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800">
-          <motion.div 
-            className="h-full bg-blue-600 shadow-[0_0_10px_rgba(37,99,235,0.5)]"
-            initial={{ width: 0 }}
-            animate={{ width: `${progressPercentage}%` }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-          />
-        </div>
-      </div>
-
+    <div className={cn("audit-session-view", isQuickAuditMode ? "pb-52 lg:pb-0" : "pb-20 lg:pb-0")}>
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_290px]">
         
         {/* Contenido Principal (Izquierda) */}
@@ -365,7 +353,7 @@ export function AuditSessionView({
             </div>
           )}
 
-          <div className={cn(isOrdersAudit ? "space-y-2.5" : "space-y-4", isQuickAuditMode ? "pb-32 lg:pb-0" : "pb-6 lg:pb-0")}>
+          <div className={cn(isOrdersAudit ? "space-y-2.5" : "space-y-4")}>
             <div className="premium-card bg-white dark:bg-slate-900 p-4 lg:p-5 overflow-hidden border-white/5 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <div>

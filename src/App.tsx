@@ -1853,7 +1853,7 @@ function AuditApp() {
 
       setSubmissionState("success");
       auditSubmissionLockRef.current = false;
-      setShowSuccessModal(submitMode === "finish");
+      setShowSuccessModal(submitMode === "finish" && !isOrdersAudit);
       setToastNotification({ message: savedRemotely ? "Auditoría guardada en Sheets" : "Auditoría guardada localmente, pendiente de sincronización", tone: "success" });
       setTimeout(() => setToastNotification(null), 3000);
     } catch (error) {
@@ -2159,14 +2159,14 @@ function AuditApp() {
               : "Volver a configuración"
           : undefined}
       >
-        {view === "audit" && lastCompletedAuditReport && !showSuccessModal && (
+        {view === "audit" && lastCompletedAuditReport && !showSuccessModal && !isOrdersAudit && (
           <button
             type="button"
             onClick={() => setShowSuccessModal(true)}
-            className="fixed bottom-5 right-5 z-[80] inline-flex items-center gap-2 rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-[10px] font-black uppercase tracking-wider text-emerald-700 shadow-xl transition hover:-translate-y-0.5 hover:bg-emerald-50 dark:border-emerald-900 dark:bg-slate-900 dark:text-emerald-300"
+            className="hidden lg:inline-flex fixed bottom-5 right-5 z-[80] items-center gap-2 rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-[10px] font-black uppercase tracking-wider text-emerald-700 shadow-xl transition hover:-translate-y-0.5 hover:bg-emerald-50 dark:border-emerald-900 dark:bg-slate-900 dark:text-emerald-300"
           >
             <FileCheck className="h-4 w-4" />
-            Ver última OR
+            Ver última auditoría
           </button>
         )}
         <AnimatePresence mode="wait">
@@ -3291,7 +3291,7 @@ function AuditApp() {
             initial={{ opacity: 0, y: 30, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-6 right-6 z-[200] flex items-center gap-3 rounded-2xl border border-emerald-200 bg-white/95 backdrop-blur-md px-5 py-3.5 shadow-xl shadow-slate-900/10 text-slate-800"
+            className="fixed top-16 left-3 right-3 sm:top-auto sm:left-auto sm:bottom-5 sm:right-5 z-[200] flex items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3 shadow-lg text-slate-800 dark:border-emerald-800 dark:bg-slate-900 dark:text-slate-100"
           >
             <div className="h-8 w-8 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
               <CheckCircle2 className="h-5 w-5" />
