@@ -1745,7 +1745,7 @@ function AuditApp() {
       userProfile,
       staffName: (session.participants?.asesorServicio?.trim() || session.staffName?.trim() || selectedStaff.trim()),
       role: selectedRole!,
-      orderNumber: (isOrdersAudit || isServiceAdvisorAudit) ? session.orderNumber?.trim() || undefined : undefined,
+      orderNumber: (isOrdersAudit || isServiceAdvisorAudit || isTechnicianAudit) ? session.orderNumber?.trim() || undefined : undefined,
       clientIdentifier: (isServiceAdvisorAudit || isPreDeliveryAudit) ? session.clientIdentifier?.trim() || undefined : undefined,
       auditedFileNames: isPreDeliveryAudit ? auditedFileNames.map((name) => name.trim()) : undefined,
       totalScore: complianceMetrics.compliance,
@@ -1873,7 +1873,7 @@ function AuditApp() {
 
       setSubmissionState("success");
       auditSubmissionLockRef.current = false;
-      setShowSuccessModal(submitMode === "finish" && !isOrdersAudit);
+      setShowSuccessModal(submitMode === "finish" && !isOrdersAudit && !isTechnicianAudit);
       setToastNotification({ message: savedRemotely ? "Auditoría guardada en Sheets" : "Auditoría guardada localmente, pendiente de sincronización", tone: "success" });
       setTimeout(() => setToastNotification(null), 3000);
     } catch (error) {
@@ -2156,7 +2156,7 @@ function AuditApp() {
         onCloseMobileNav={() => setIsMobileNavOpen(false)}
         onBack={() => {
           if (view === "audit" && selectedRole) {
-            if (isOrdersAudit && isAuditConfigured) {
+            if ((isOrdersAudit || isTechnicianAudit) && isAuditConfigured) {
               setIsAuditConfigured(false);
               return;
             }
@@ -2173,7 +2173,7 @@ function AuditApp() {
         onStartAudit={handleStartNewAudit}
         backLabel={view === "audit"
           ? selectedRole
-            ? (isOrdersAudit && isAuditConfigured ? "Campaña OR" : "Volver a Áreas")
+            ? (isOrdersAudit && isAuditConfigured ? "Campaña OR" : isTechnicianAudit && isAuditConfigured ? "Técnicos" : "Volver a Áreas")
             : auditScope !== null
               ? "Cambiar tipo"
               : "Volver a configuración"
@@ -2688,6 +2688,10 @@ function AuditApp() {
                   onSampleTargetChange={(sampleTarget) => setSession((prev) => ({ ...prev, sampleTarget }))}
                   onSelectedStaffNamesChange={(selectedStaffNames) => setSession((prev) => ({ ...prev, selectedStaffNames }))}
                   orderAudits={currentBatchOrderAudits}
+                  technicianAudits={[
+                    ...completedAuditReports.filter((r) => r.role === "Técnicos").map((r) => r.session),
+                    ...history.filter((h) => h.role === "Técnicos" && h.location === session.location && h.date === session.date && !completedAuditReports.some((r) => r.session.id === h.id)),
+                  ]}
                   onViewOrderAudit={setSelectedAudit}
                   onEditOrderAudit={handleEditAudit}
                   onReassignOrderAdvisor={handleQuickReassignAdvisor}

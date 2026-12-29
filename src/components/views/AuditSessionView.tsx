@@ -116,6 +116,7 @@ export function AuditSessionView({
   participantOptions,
   onStaffChange,
 }: AuditSessionViewProps) {
+  const isCompactChecklist = isOrdersAudit || isTechnicianAudit || selectedRole === "Jefe de Taller";
   const [isEditSessionModalOpen, setIsEditSessionModalOpen] = useState(false);
   const [ordersFilter, setOrdersFilter] = useState<"all" | "pending" | "fail">("all");
   const sessionItems = session.items || [];
@@ -184,18 +185,18 @@ export function AuditSessionView({
   }, [isOrdersAudit, visibleAuditItems, sessionItems, selectedRole]);
 
   const pendingFilterCount = useMemo(() => {
-    if (!isOrdersAudit) return 0;
+    if (!isCompactChecklist) return 0;
     return visibleAuditItems.filter(
       (template) => !sessionItems.some((s) => (s.id === template.id || s.question === template.text) && s.status)
     ).length;
-  }, [isOrdersAudit, visibleAuditItems, sessionItems]);
+  }, [isCompactChecklist, visibleAuditItems, sessionItems]);
 
   const failFilterCount = useMemo(() => {
-    if (!isOrdersAudit) return 0;
+    if (!isCompactChecklist) return 0;
     return visibleAuditItems.filter((template) =>
       sessionItems.some((s) => (s.id === template.id || s.question === template.text) && s.status === "fail")
     ).length;
-  }, [isOrdersAudit, visibleAuditItems, sessionItems]);
+  }, [isCompactChecklist, visibleAuditItems, sessionItems]);
 
   const markRemainingAsPass = () => {
     setSession((prev) => {
@@ -227,7 +228,7 @@ export function AuditSessionView({
   };
 
   const filteredOrderItems = useMemo(() => {
-    if (!isOrdersAudit || ordersFilter === "all") return visibleAuditItems;
+    if (!isCompactChecklist || ordersFilter === "all") return visibleAuditItems;
     if (ordersFilter === "pending") {
       return visibleAuditItems.filter(
         (template) => !sessionItems.some((s) => (s.id === template.id || s.question === template.text) && s.status)
@@ -236,7 +237,7 @@ export function AuditSessionView({
     return visibleAuditItems.filter((template) =>
       sessionItems.some((s) => (s.id === template.id || s.question === template.text) && s.status === "fail")
     );
-  }, [isOrdersAudit, ordersFilter, visibleAuditItems, sessionItems]);
+  }, [isCompactChecklist, ordersFilter, visibleAuditItems, sessionItems]);
 
   return (
     <div className={cn("audit-session-view", isQuickAuditMode ? "pb-52 lg:pb-0" : "pb-20 lg:pb-0")}>
@@ -405,7 +406,7 @@ export function AuditSessionView({
                 </button>
               </div>
 
-              {isOrdersAudit ? (
+              {isCompactChecklist ? (
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 dark:border-white/10 dark:bg-slate-800/40">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                     {session.orderNumber && (
@@ -415,31 +416,42 @@ export function AuditSessionView({
                     )}
                     {staffName && (
                       <>
-                        <span className="text-slate-300 dark:text-slate-600">·</span>
-                        <span className="font-bold text-slate-700 dark:text-slate-200">{staffName}</span>
+                        {session.orderNumber && <span className="text-slate-300 dark:text-slate-600">·</span>}
+                        <span className="font-bold text-slate-700 dark:text-slate-200">
+                          {isTechnicianAudit ? `Técnico: ${staffName}` : staffName}
+                        </span>
                       </>
                     )}
-                    {session.participants?.tecnico && (
+                    {!staffName && selectedRole === "Jefe de Taller" && (
+                      <span className="font-bold text-slate-700 dark:text-slate-200">
+                        Auditoría única de Taller · {session.location || ""}
+                      </span>
+                    )}
+                    {isOrdersAudit && session.participants?.tecnico && (
                       <>
                         <span className="text-slate-300 dark:text-slate-600">·</span>
                         <span className="font-medium text-slate-500 dark:text-slate-400">Téc: {session.participants.tecnico}</span>
                       </>
                     )}
-                    <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 tabular-nums dark:bg-blue-500/15 dark:text-blue-300">
-                      OR {completedOrderCount + 1} / {session.sampleTarget || 30}
-                    </span>
+                    {isOrdersAudit && (
+                      <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 tabular-nums dark:bg-blue-500/15 dark:text-blue-300">
+                        OR {completedOrderCount + 1} / {session.sampleTarget || 30}
+                      </span>
+                    )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsEditSessionModalOpen(true)}
-                    className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-600 transition hover:border-slate-300 hover:text-slate-900 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200"
-                    title="Editar asesor, número de OR o participantes"
-                  >
-                    <Pencil className="h-3 w-3" />
-                    <span>Editar</span>
-                  </button>
+                  {(isOrdersAudit || isTechnicianAudit) && (
+                    <button
+                      type="button"
+                      onClick={() => setIsEditSessionModalOpen(true)}
+                      className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-600 transition hover:border-slate-300 hover:text-slate-900 dark:border-white/10 dark:bg-slate-800 dark:text-slate-200"
+                      title="Editar datos de la auditoría"
+                    >
+                      <Pencil className="h-3 w-3" />
+                      <span>Editar</span>
+                    </button>
+                  )}
                 </div>
-              ) : (isServiceAdvisorAudit || isTechnicianAudit) && (
+              ) : isServiceAdvisorAudit && (
                 <div className="mb-4 flex flex-wrap items-center gap-2">
                   {staffName && (
                     <div className="rounded-2xl bg-blue-500/5 border border-blue-500/10 px-4 py-2 flex items-center justify-between gap-3 shadow-sm hover:border-blue-500/30 transition">
@@ -516,7 +528,7 @@ export function AuditSessionView({
               />
 
 
-              {isOrdersAudit && (
+              {isCompactChecklist && (
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {[
@@ -553,7 +565,7 @@ export function AuditSessionView({
                 </div>
               )}
 
-              <div className={isOrdersAudit ? "space-y-2" : "space-y-4"}>
+              <div className={isCompactChecklist ? "space-y-2" : "space-y-4"}>
                 {isPreDeliveryAudit ? (
                   <>
                     {preDeliverySection === "general" ? (
@@ -626,12 +638,12 @@ export function AuditSessionView({
                       )
                     )}
                   </>
-                ) : (isOrdersAudit && filteredOrderItems.length === 0) ? (
+                ) : (isCompactChecklist && filteredOrderItems.length === 0) ? (
                   <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center">
                     <p className="text-xs font-bold text-slate-600">
                       {ordersFilter === "pending"
-                        ? "No quedan ítems pendientes en esta OR."
-                        : "No hay desvíos registrados en esta OR."}
+                        ? "No quedan ítems pendientes en esta auditoría."
+                        : "No hay desvíos registrados en esta auditoría."}
                     </p>
                     <button
                       type="button"
@@ -642,7 +654,7 @@ export function AuditSessionView({
                     </button>
                   </div>
                 ) : (
-                  (isOrdersAudit ? filteredOrderItems : visibleAuditItems).map((auditItem, index) => (
+                  (isCompactChecklist ? filteredOrderItems : visibleAuditItems).map((auditItem, index) => (
                     <AuditItemRow
                       key={auditItem.id}
                       rowId={`audit-item-${auditItem.id}`}
@@ -662,7 +674,7 @@ export function AuditSessionView({
                       requiresCommentOnFail={auditItem.requiresCommentOnFail}
                       emphasized={focusedAuditItemId === auditItem.id || activeAuditItemId === auditItem.id}
                       showStructuredQuestion={isOrdersAudit}
-                      compact={isOrdersAudit}
+                      compact={isCompactChecklist}
                       quickMode={isQuickAuditMode}
                       isActive={activeAuditItemId === auditItem.id}
                       observationSuggestions={observationSuggestions}

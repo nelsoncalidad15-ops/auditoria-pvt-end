@@ -1185,9 +1185,9 @@ export const AUDIT_QUESTIONS: Record<Role, string[]> = {
     "Herramientas de trabajo en buen estado (sin arreglos precarios).",
     "Utilización de EPP acorde a su tarea y en perfecto estado.",
     "Productos tóxicos y/o inflamables rotulados.",
-    "Espacios de circulaci?n despejados.",
+    "Espacios de circulación despejados.",
     "Descarte correcto de documentación con datos personales de clientes.",
-    "Circulación vehicular dentro del CE a 10km/h with balizas encendidas."
+    "Circulación vehicular dentro del CE a 10km/h con balizas encendidas."
   ],
   "Subgerente de servicio": [
     ...SUBGERENTE_CHECKLIST_ITEMS.map((item) => item.text)
@@ -1204,7 +1204,7 @@ export const AUDIT_QUESTIONS: Record<Role, string[]> = {
     "Se controla el adecuado uso y seguridad de los vehículos de los clientes en taller.",
     "Seguimiento y actualización de planilla de uso de HHEE.",
     "Control Físico de HHEE.",
-    "Cumplimiento de calibraci?n de HHEE.",
+    "Cumplimiento de calibración de HHEE.",
     "Se realiza inventario de HHEE y HHCC (Kit experto).",
     "Cumplimiento de calendario de control de equipos (mantenimiento preventivo).",
     "Se formula planes de acción y se realiza seguimiento de programa de VW (Q Checks).",
@@ -1218,9 +1218,9 @@ export const AUDIT_QUESTIONS: Record<Role, string[]> = {
     "Herramientas de trabajo en buen estado.",
     "Utilización de EPP y señalización de obligatoriedad.",
     "Elevadores con mantenimiento al día (etiqueta de control).",
-    "Espacios de circulaci?n despejados.",
+    "Espacios de circulación despejados.",
     "Señalización de riesgos de puestos de trabajo y maquinaria.",
-    "Botiqu?n de f?cil acceso y con fechas vigentes."
+    "Botiquín de fácil acceso y con fechas vigentes."
   ],
   "Garantía": [
     "Avance de Campañas (Recall, Taller, Pre-entrega).",

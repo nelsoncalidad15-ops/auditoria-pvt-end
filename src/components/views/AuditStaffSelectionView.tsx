@@ -25,6 +25,7 @@ import { OR_PARTICIPANTS } from "../../constants";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/Button";
 import { OrdersCampaignView } from "./OrdersCampaignView";
+import { TechnicianCampaignView } from "./TechnicianCampaignView";
 
 interface AuditStaffSelectionViewProps {
   role: string;
@@ -49,6 +50,7 @@ interface AuditStaffSelectionViewProps {
   onSampleTargetChange?: (value: number) => void;
   onSelectedStaffNamesChange?: (names: string[]) => void;
   orderAudits?: AuditSession[];
+  technicianAudits?: AuditSession[];
   onViewOrderAudit?: (audit: AuditSession) => void;
   onEditOrderAudit?: (audit: AuditSession) => void;
   onPrintOrderAudit?: (audit: AuditSession) => void;
@@ -82,6 +84,7 @@ export function AuditStaffSelectionView({
   onSampleTargetChange,
   onSelectedStaffNamesChange,
   orderAudits = [],
+  technicianAudits = [],
   onViewOrderAudit,
   onEditOrderAudit,
   onPrintOrderAudit,
@@ -180,6 +183,24 @@ export function AuditStaffSelectionView({
     if (!selectedStaffNames.includes(selectedStaff)) onSelectStaff(selectedStaffNames[0]);
     setIsCampaignEditing(false);
   };
+
+  if (isTechnicianAudit) {
+    return (
+      <TechnicianCampaignView
+        staffList={staffList}
+        selectedStaff={selectedStaff}
+        onSelectStaff={onSelectStaff}
+        orderNumber={orderNumber}
+        onOrderNumberChange={onOrderNumberChange}
+        onContinue={onContinue}
+        onBack={onBack}
+        technicianAudits={technicianAudits}
+        onViewAudit={onViewOrderAudit}
+        onEditAudit={onEditOrderAudit}
+        onPrintAudit={onPrintOrderAudit}
+      />
+    );
+  }
 
   if (isOrdersAudit) {
     return (
